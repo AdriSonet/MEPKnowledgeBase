@@ -129,15 +129,15 @@ export default {
         dim(F.at(0), 0, 85, -2.2, '85 m');
         text(F.at(0), x0 + 85 * s + 12, y0 + 21 * s, '42 m', { size: 16, color: C.muted });
         text(F.at(0), x0, y0 + 42 * s + 30, 'Zaragoza · agua de red: 8 °C en enero', { size: 18, color: C.muted });
-        F.table(2, 60, 478, ['Uso', 'Superficie', 'Ocupación DB SI 3', 'Personas'], [
-          ['Baños públicos', '2 × 100 m²', '3 m²/persona', '**67**'],
-          ['Cafeterías', '80 + 200 m²', '1,5 m²/persona', '**187**'],
-        ], 800, 40);
+        F.table(2, 30, 478, ['Uso', 'Superficie', 'Ocupación DB SI 3', 'Personas', 'HE 4 a 60 °C'], [
+          ['Baños públicos', '2 × 100 m²', '3 m²/persona', '**67**', '**2 l/pers. · día**'],
+          ['Cafeterías', '80 + 200 m²', '1,5 m²/persona', '**187**', '**8 l/pers. · día**'],
+        ], 860, 40);
       },
       steps: [
         'Es la misma **terminal de Zaragoza** de los ejercicios de cargas y de climatización: 85 × 42 m en una planta.',
         'El ACS debe servir a los **dos núcleos de baños públicos** y a las **dos cafeterías**. Están en extremos opuestos del edificio.',
-        'El enunciado permite usar la **ocupación del DB SI 3**: con ella saldrán las personas, y con las personas, los litros.',
+        'El enunciado permite usar la **ocupación del DB SI 3** para contar las personas, y el **CTE DB HE 4** da los litros por persona y día a 60 °C: **2 l** en los baños (como oficinas) y **8 l** en las cafeterías (como restaurante).',
       ],
     },
   ],

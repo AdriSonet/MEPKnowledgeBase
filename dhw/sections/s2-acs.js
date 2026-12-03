@@ -89,7 +89,7 @@ export default {
       notes: 'Las instalaciones de ACS con acumulación y circuito de retorno son las de mayor riesgo. Filtro en la entrada, depósitos con boca de limpieza y vaciado, válvulas antirretorno, accesibilidad para toma de muestras.',
     },
     {
-      layout: 'split', title: 'Se guarda a 60 °C, se usa a 38 °C',
+      layout: 'split', title: 'Se guarda a 60 °C, se usa a unos 38 °C',
       cite: 'CTE DB HE 4 · Anejo F',
       fig(F) {
         const g0 = F.at(0);
@@ -106,6 +106,7 @@ export default {
         text(g1, 478, 268, 'válvula termostática', { size: 17, color: C.ink2 });
         chip(g1, 700, 268, '38 °C', '#9a5088', 20);
         text(g1, 756, 275, 'al grifo', { size: 18, color: '#9a5088' });
+        text(g1, 560, 340, '_38 °C es un valor típico de uso_\n_(ducha, lavabo): un ejemplo_', { size: 15.5 });
         F.formula(2, 440, 380, 440, 'f_{60} = \\dfrac{38 - 8}{60 - 8} = 0{,}58', [], 110);
         const g2 = F.at(2);
         text(g2, 470, 520, 'de cada litro en el grifo,\n**0,58 l** vienen del depósito\ny **0,42 l** son agua fría', { size: 20, color: C.ink2, lh: 1.35 });
@@ -117,7 +118,7 @@ export default {
       steps: [
         'Nadie se lava a 60 °C. En el punto de consumo se **mezcla** agua del depósito con agua fría.',
         'Lo hace una **válvula o un grifo termostático**, que además evita quemaduras.',
-        'La proporción sale de un balance de energía. En Zaragoza en enero, de cada litro a 38 °C, **0,58 l** salen del depósito.',
+        'La proporción sale de un balance de energía. Tomando **38 °C** como temperatura de uso (un valor típico de ducha o lavabo, a modo de ejemplo) y agua de red a 8 °C, de cada litro **0,58 l** salen del depósito.',
         'Por eso el HE 4 da la demanda en **litros a 60 °C**: es una forma de hablar de energía, no de volumen de agua en el grifo.',
       ],
     },

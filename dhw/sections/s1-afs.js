@@ -145,22 +145,27 @@ export default {
         const pts = []; for (let q = 0.2; q <= 20.01; q += 0.2) pts.push([X(q), Y(qc(q))]);
         path(g2, 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' L'), { color: UPC, w: 4.5, draw: true });
         text(g2, X(14), Y(qc(14)) + 74, '**oficinas, estaciones, aeropuertos**', { size: 18, color: UPC, anchor: 'middle' });
-        F.formula(2, 560, 6, 340, 'Q_c = A \\cdot Q_T^{\\,B} + C', [], 90);
+        F.formula(2, 570, 6, 330, 'Q_c = A \\cdot Q_T^{\\,B} + C', [
+          ['Q_c', 'caudal de cálculo, l/s'],
+          ['Q_T', 'suma de los aparatos, l/s'],
+          ['A,\\,C', 'escalan y desplazan la curva'],
+          ['B', 'exponente < 1: aplana la curva'],
+        ], 330);
         const g3 = F.at(3);
         const q0 = 2.5, c0 = qc(q0);
         line(g3, X(q0), 560, X(q0), Y(c0), { color: C.hot, w: 2.2, dash: '6 5' });
         line(g3, X(q0), Y(c0), 90, Y(c0), { color: C.hot, w: 2.2, dash: '6 5' });
         circle(g3, X(q0), Y(c0), 7, { fill: C.hot });
         text(g3, X(q0) + 14, Y(c0) + 34, '**2,5 l/s instalados → 0,89 l/s**', { size: 19, color: C.hot });
-        F.table(4, 590, 150, ['$Q_T$ (l/s)', 'A', 'B', 'C'], [['≤ 20', '0,682', '0,45', '−0,14'], ['> 20', '0,40', '0,54', '0,48']], 300, 36);
-        text(F.at(4), 594, 290, '_coeficientes para oficinas,_\n_estaciones y aeropuertos,_\n_con aparatos de menos de 0,5 l/s_', { size: 15.5 });
+        F.table(4, 590, 352, ['$Q_T$ (l/s)', 'A', 'B', 'C'], [['≤ 20', '0,682', '0,45', '−0,14'], ['> 20', '0,40', '0,54', '0,48']], 300, 36);
+        text(F.at(4), 594, 492, '_coeficientes para oficinas,_\n_estaciones y aeropuertos,_\n_con aparatos de menos de 0,5 l/s_', { size: 15.5 });
       },
       steps: [
         'Sumando los caudales de todos los aparatos sale el **caudal instalado**. Pero dimensionar con él sería tirar el dinero.',
         'Esa sería la recta: todos los grifos abiertos a la vez. **No ocurre nunca.**',
         'La norma UNE 149201 da el **caudal simultáneo** con una curva: cuantos más aparatos, menor es la fracción que coincide.',
-        'Ejemplo: con **2,5 l/s instalados** en una terminal, el caudal de cálculo es **0,89 l/s**: algo más de un tercio.',
-        'Los coeficientes cambian con el **tipo de edificio**: viviendas, hoteles, hospitales, escuelas… y aeropuertos.',
+        'Ejemplo: con **2,5 l/s instalados** en una terminal, $Q_c = 0{,}682 \\cdot 2{,}5^{\\,0{,}45} - 0{,}14 =$ **0,89 l/s**: algo más de un tercio.',
+        'A, B y C no tienen sentido físico: son **coeficientes de ajuste** a medidas de consumo real. Cambian con el **tipo de edificio** y con $Q_T$: viviendas, hoteles, hospitales, escuelas… y aeropuertos.',
       ],
     },
     {

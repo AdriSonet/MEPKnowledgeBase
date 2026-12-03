@@ -9,7 +9,7 @@ Interactive teaching material on building services, in Spanish, Catalan and Engl
 | Psychrometrics and HVAC systems | `hvac/` | Reveal.js class, 2 hours, 76 slides |
 | Don't get fooled | `hvac/?deck=fooled` | Short class: six everyday cases checked on the psychrometric chart |
 | Indoor low-voltage distribution (REBT) | `rebt/` | Reveal.js class, 45 slides |
-| Cold water and domestic hot water | `dhw/` | Reveal.js class, 1 hour, 36 slides |
+| Cold water and domestic hot water | `dhw/` | Reveal.js class, 1 hour, 37 slides |
 
 `index.html` at the root is the landing page that links to them.
 

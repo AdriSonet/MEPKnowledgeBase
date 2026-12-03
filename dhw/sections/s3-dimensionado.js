@@ -1,5 +1,5 @@
 // 3 · Dimensionado de la producción de ACS: demanda, instantánea, acumulación, calculadora
-import { C, el, text, box, line, path } from '../lib/svg.js';
+import { C, el, text, box, line, path, circle } from '../lib/svg.js';
 import { tr } from '../lib/i18n.js';
 import { UPC, nf, tank, pAcum, tRec, chip, CP } from '../lib/water.js';
 
@@ -101,7 +101,7 @@ export default {
         const g4 = F.at(4);
         box(g4, 590, 56, 300, 150, { stroke: UPC, sw: 2.4 });
         text(g4, 606, 90, '**Las dos reglas prácticas**', { size: 19, color: UPC });
-        text(g4, 606, 122, 'hora punta ≈ **50 %** del consumo\ndiario (30 % en polideportivos)\ndepósito ≈ **30 a 50 %** de la punta', { size: 17, color: C.ink2, lh: 1.35 });
+        text(g4, 606, 122, 'hora punta ≈ **50 %** de los litros\ndel día (30 % en polideportivos)\ndepósito ≈ **30 a 50 %** de la punta', { size: 17, color: C.ink2, lh: 1.35 });
       },
       steps: [
         'La idea es un balance de energía en la peor hora del año: lo que se consume en la **hora punta**…',
@@ -145,6 +145,61 @@ export default {
         'Segunda comprobación: cuánto tarda el generador en **recalentar** el depósito cuando se ha vaciado.',
         'Si tarda más de unas **dos horas**, la siguiente punta lo pilla frío: entonces la potencia la fija este tiempo.',
       ],
+    },
+    {
+      layout: 'split', title: 'Potencia frente a volumen, con los números de la terminal',
+      cite: guia + ' · 6.4',
+      fig(F) {
+        const QP = 815, DT = 52, FU = 0.91, ETA = 0.75;
+        const Pb = V => Math.max(0, (QP - FU * V) * DT * CP / ETA) / 1000;   // kW, balance de la hora punta
+        const Pt = V => V * DT * CP / (2 * ETA) / 1000;                      // kW, recuperar el depósito en 2 h
+        const X = V => 110 + V / 1500 * 720, Y = P => 560 - P / 70 * 340;
+        const curve = (g, f, v0, v1, o) => { const pts = []; for (let v = v0; v <= v1 + 0.1; v += 10) pts.push([X(v), Y(f(v))]); path(g, 'M' + pts.map(p => p.map(n => n.toFixed(1)).join(',')).join(' L'), o); };
+        // la demanda del día y su hora punta
+        const g0 = F.at(0);
+        el(g0, 'rect', { x: 60, y: 28, width: 390, height: 38, fill: C.hotBg, stroke: C.hot, 'stroke-width': 2 });
+        el(g0, 'rect', { x: 450, y: 28, width: 390, height: 38, fill: C.line2, stroke: C.line, 'stroke-width': 2 });
+        text(g0, 255, 54, '**815 l en la hora punta** (50 %)', { size: 18, anchor: 'middle', color: C.hot });
+        text(g0, 645, 54, 'el resto del día: 815 l', { size: 18, anchor: 'middle', color: C.muted });
+        text(g0, 450, 94, '_demanda diaria de la terminal: 1 630 l a 60 °C_', { size: 16, anchor: 'middle' });
+        // ejes
+        line(g0, 110, 560, 852, 560, { color: C.ink, w: 2, arrow: true });
+        line(g0, 110, 560, 110, 196, { color: C.ink, w: 2, arrow: true });
+        for (let v = 0; v <= 1500; v += 250) { line(g0, X(v), 560, X(v), 567, { color: C.ink, w: 2 }); text(g0, X(v), 588, nf(v), { size: 16, anchor: 'middle', color: C.ink2 }); }
+        for (let p = 0; p <= 70; p += 10) { line(g0, 103, Y(p), 110, Y(p), { color: C.ink, w: 2 }); text(g0, 96, Y(p) + 6, String(p), { size: 16, anchor: 'end', color: C.ink2 }); if (p) line(g0, 110, Y(p), 830, Y(p), { color: C.line2, w: 1.2 }); }
+        text(g0, 470, 624, 'volumen del depósito, V (l)', { size: 17, anchor: 'middle', color: C.muted });
+        text(g0, 118, 186, 'potencia del generador, P (kW)', { size: 17, color: C.muted });
+        // 1 · balance de la hora punta
+        const g1 = F.at(1);
+        curve(g1, Pb, 0, 900, { color: UPC, w: 4 });
+        circle(g1, X(0), Y(Pb(0)), 7, { fill: UPC });
+        text(g1, X(0) + 14, Y(Pb(0)) - 10, '**66 kW** sin depósito', { size: 17, color: UPC });
+        text(g1, X(330), Y(Pb(330)) - 52, '**balance de la hora punta**\n_cada litro guardado resta potencia_', { size: 17, color: UPC });
+        // 2 · recuperar en 2 h
+        const g2 = F.at(2);
+        curve(g2, Pt, 0, 1500, { color: C.hot, w: 4 });
+        text(g2, X(1500), 420, '**recuperar en 2 h**\n_más depósito, más potencia_', { size: 17, color: C.hot, anchor: 'end' });
+        // 3 · la potencia es la mayor de las dos
+        const g3 = F.at(3);
+        curve(g3, v => Math.max(Pb(v), Pt(v)), 0, 1500, { color: C.ink, w: 2.5, dash: '7 6' });
+        const vOpt = QP / (FU + 0.5);
+        circle(g3, X(vOpt), Y(Pt(vOpt)), 7, { fill: C.ink });
+        text(g3, X(vOpt) + 14, Y(Pt(vOpt)) + 34, 'mínimo: ≈ 580 l · 23 kW', { size: 17, weight: 600 });
+        // 4 · el caso
+        const g4 = F.at(4), Pc = Math.max(Pb(500), Pt(500));
+        line(g4, X(500), 560, X(500), Y(Pc), { color: '#6d3f82', w: 2, dash: '5 5' });
+        line(g4, 110, Y(Pc), X(500), Y(Pc), { color: '#6d3f82', w: 2, dash: '5 5' });
+        circle(g4, X(500), Y(Pc), 8, { fill: '#6d3f82' });
+        text(g4, X(500) - 14, Y(Pc) + 32, '**terminal: 500 l → 29 kW**', { size: 18, color: '#6d3f82', anchor: 'end' });
+      },
+      steps: [
+        'Primero, la **hora punta**: los litros que se gastan en la hora de más consumo. Sin medidas, la Guía toma **la mitad del día** (en polideportivos, el 30 %): de 1 630 l, **815 l en una hora**.',
+        'Sin depósito, esos 815 l se calientan en la misma hora: **66 kW**. Cada litro que ya espera caliente en el depósito resta potencia: la recta azul baja.',
+        'Pero el depósito hay que **recalentarlo en 2 h como mucho**, y cuanto más grande es, más potencia pide: la recta roja sube.',
+        'El generador tiene que cumplir las dos cosas: su potencia es **la mayor de las dos rectas**. El mínimo está en el cruce: unos **580 l y 23 kW**.',
+        'En la terminal se toma un depósito comercial de **500 l → 29 kW**. La regla del 30–50 % de la punta (250–400 l) es solo el punto de partida; pasar del cruce no ahorra potencia, solo añade agua parada y riesgo de legionela.',
+      ],
+      notes: 'Rectas: P = (815 − 0,91·V)·52·1,16/0,75 (balance de la hora punta) y P = V·52·1,16/(2 h · 0,75) (recuperación). Agua de red 8 °C, acumulación 60 °C, depósito esbelto (F_uso = 0,91).',
     },
     {
       layout: 'text', title: 'Un poco de acumulación ahorra mucha potencia',
@@ -196,6 +251,8 @@ export default {
             <div class="kv"><span>${tr('Consumo en la hora punta')}</span><b>${tr(nf(Qp))} l</b></div>
             <div class="kv"><span>${tr('Energía de la hora punta')}</span><b>${tr(nf(Qp * (60 - st.Taf) * CP / 1000, 1))} kWh</b></div>
             <div class="kv"><span>${tr('Depósito sobre la punta')}</span><b>${tr(nf(st.V / Qp * 100))} %</b></div>
+            <div class="kv"><span>${tr('Por el balance de la hora punta')}</span><b>${tr(nf(Pb / 1000, 1))} kW</b></div>
+            <div class="kv"><span>${tr('Por recuperar el depósito en 2 h')}</span><b>${tr(nf(Pt / 1000, 1))} kW</b></div>
             <div class="kv big2"><span>${tr('Potencia del generador')}</span><b>${tr(nf(P / 1000, 1))} kW</b></div>
             <div class="kv"><span>${tr('Tiempo de recuperación')}</span><b>${st.V ? tr(nf(t * 60)) + ' min' : '—'}</b></div>
             <p class="muted small">${tr(why)}</p>`;

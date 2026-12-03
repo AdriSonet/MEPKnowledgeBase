@@ -2,6 +2,7 @@
 // the room with its fan coil and the person. Each scene is a pure function of (data, time).
 import { P_SITE, wSat, rhFromW, h, tdp, twb, vol, CP_AIR, H_FG0, CP_VAP } from './psychro.js';
 import { VW, VH, INK, INK2, MUTED, SOFT, LINE, LINE2, PAPER, HOT, COLD, VAP, WATER, clamp, lerp, rnd, fx, tcol } from './draw.js';
+import { tr } from './i18n.js';
 
 const mixAt = (a, b, f) => ({ T: lerp(a.T, b.T, f), w: lerp(a.w, b.w, f) });
 
@@ -14,7 +15,7 @@ function fullness(D, x, w, T, st, sc, { title, note } = {}) {            // capa
   const ws = wSat(T), capH = Math.min(FH, ws * sc), cont = Math.min(st.w, ws), fillH = Math.min(capH, cont * sc), over = Math.max(0, st.w - ws);
   D.rect(x, BASE0 - capH, w, capH, { fill: '#fff', stroke: INK, lw: 1.2 });
   D.hatch(x, BASE0 - fillH, w, fillH, VAP);
-  if (over > 1e-5) { const oh = Math.max(3, over * sc); D.rect(x, BASE0 - capH - oh - 3, w, oh, { fill: WATER }); D.text(`${fx(over * 1000)} g does not fit`, x + w / 2, BASE0 - capH - oh - 9, { size: 11.5, weight: 600, color: COLD, align: 'center' }); }
+  if (over > 1e-5) { const oh = Math.max(3, over * sc); D.rect(x, BASE0 - capH - oh - 3, w, oh, { fill: WATER }); D.text(tr('{0} g does not fit', fx(over * 1000)), x + w / 2, BASE0 - capH - oh - 9, { size: 11.5, weight: 600, color: COLD, align: 'center' }); }
   if (title) head(D, title, x + w / 2);
   if (note) foot(D, note, x + w / 2, over > 1e-5 ? COLD : INK);
   return { capY: BASE0 - capH, fillY: BASE0 - fillH };
@@ -24,33 +25,33 @@ export function air(D, s, t) {
   // 1 · a box holding 1 kg of dry air; hollow dots are the water vapour mixed in it
   const bx = 40, by = TOP, bs = FH;
   D.rect(bx, by, bs, bs, { fill: '#fff', stroke: INK, lw: 1.2, r: 4 });
-  head(D, `1 kg of dry air, ${fx(vol(st.T, st.w), 2)} m³`, bx, 'left');
+  head(D, tr('1 kg of dry air, {0} m³', fx(vol(st.T, st.w), 2)), bx, 'left');
   const amp = 5 + (st.T + 10) / 55 * 9, nA = 70, nV = Math.round(clamp(st.w * 1000 * 4, 0, 220));
   for (let i = 0; i < nA; i++) D.circle(bx + 12 + rnd(i) * (bs - 24) + Math.sin(t * 1.1 + i) * amp * 0.5, by + 12 + rnd(i + 50) * (bs - 24) + Math.cos(t * 0.9 + i * 1.7) * amp * 0.5, 2.2, { fill: tcol(st.T, 0.5) });
   for (let i = 0; i < nV; i++) D.vap(bx + 12 + rnd(i + 200) * (bs - 24) + Math.sin(t * 1.4 + i * 2.1) * amp, by + 12 + rnd(i + 300) * (bs - 24) + Math.cos(t * 1.2 + i) * amp, 3);
-  foot(D, `${fx(st.w * 1000)} g of water vapour`, bx + bs / 2, '#4f6f8f');
+  foot(D, tr('{0} g of water vapour', fx(st.w * 1000)), bx + bs / 2, '#4f6f8f');
   // 2 · how full: capacity grows with temperature, the content is the humidity ratio
   const gx = 340, sc = FH / Math.max(0.035, ws);
-  const f = fullness(D, gx, 66, st.T, st, sc, { title: 'How full', note: `${Math.round(rh * 100)} %` });
-  D.text(`holds up to ${fx(ws * 1000)} g`, gx + 74, f.capY + 11, { size: 11.5, color: MUTED });
-  if (f.fillY - f.capY > 30) D.text(`has ${fx(st.w * 1000)} g`, gx + 74, f.fillY + 11, { size: 11.5, color: '#4f6f8f' });
+  const f = fullness(D, gx, 66, st.T, st, sc, { title: tr('How full'), note: `${Math.round(rh * 100)} %` });
+  D.text(tr('holds up to {0} g', fx(ws * 1000)), gx + 74, f.capY + 11, { size: 11.5, color: MUTED });
+  if (f.fillY - f.capY > 30) D.text(tr('has {0} g', fx(st.w * 1000)), gx + 74, f.fillY + 11, { size: 11.5, color: '#4f6f8f' });
   // 3 · enthalpy: the heat in the dry air plus the heat that evaporated the water
   const ex = 510, hs = CP_AIR * st.T / 1000, hl = st.w * (H_FG0 + CP_VAP * st.T) / 1000, neg = Math.max(0, -hs), k = (FH - 6) / Math.max(100, hl + Math.max(hs, 0) + neg + 4), zero = BASE0 - neg * k;
-  head(D, 'Enthalpy, kJ/kg', ex + 33);
+  head(D, tr('Enthalpy, kJ/kg'), ex + 33);
   D.line(ex - 8, zero, ex + 74, zero, SOFT, 1);
   D.rect(ex, zero - hs * k, 66, hs * k, { fill: HOT });
   const top = zero - Math.max(0, hs) * k;
   D.hatch(ex, top - hl * k, 66, hl * k, VAP);
-  if (Math.abs(hs * k) > 14) D.text(`sensible ${fx(hs)}`, ex + 74, zero - hs * k / 2 + 4, { size: 11.5, color: HOT });
-  if (hl * k > 14) D.text(`latent ${fx(hl)}`, ex + 74, top - hl * k / 2 + 4, { size: 11.5, color: '#4f6f8f' });
+  if (Math.abs(hs * k) > 14) D.text(tr('sensible {0}', fx(hs)), ex + 74, zero - hs * k / 2 + 4, { size: 11.5, color: HOT });
+  if (hl * k > 14) D.text(tr('latent {0}', fx(hl)), ex + 74, top - hl * k / 2 + 4, { size: 11.5, color: '#4f6f8f' });
   foot(D, `${fx(hs + hl)} kJ/kg`, ex + 33);
   // 4 · the three temperatures of this air on one thermometer
   const tx = 716, lo = -10, hi = 52, Y = T => BASE0 - (clamp(T, lo, hi) - lo) / (hi - lo) * FH;
-  head(D, 'Its three temperatures', tx - 20, 'left');
+  head(D, tr('Its three temperatures'), tx - 20, 'left');
   D.rect(tx - 4, TOP, 8, FH, { fill: LINE2, r: 4 }); D.rect(tx - 4, Y(st.T), 8, BASE0 - Y(st.T), { fill: tcol(st.T), r: 4 });
   for (let T = 0; T <= 50; T += 10) { D.line(tx - 10, Y(T), tx - 5, Y(T), SOFT, 1); D.text(`${T}`, tx - 14, Y(T) + 4, { size: 10.5, color: SOFT, align: 'right' }); }
-  const marks = [['dry bulb', st.T, INK], ['wet bulb', twb(st.T, st.w), '#4f6f8f'], ['dew point', tdp(st.w), COLD]]; let last = -99;
-  for (const [n, T, c] of marks) { let yy = Y(T); D.line(tx + 5, yy, tx + 14, yy, c, 2); if (yy - last < 15) yy = last + 15; last = yy; D.text(`${n} ${fx(T)} °C`, tx + 18, yy + 4, { size: 11.5, color: c, weight: n === 'dry bulb' ? 600 : 400 }); }
+  const marks = [[tr('dry bulb|mark'), st.T, INK], [tr('wet bulb|mark'), twb(st.T, st.w), '#4f6f8f'], [tr('dew point|mark'), tdp(st.w), COLD]]; let last = -99;
+  for (const [n, T, c] of marks) { let yy = Y(T); D.line(tx + 5, yy, tx + 14, yy, c, 2); if (yy - last < 15) yy = last + 15; last = yy; D.text(`${n} ${fx(T)} °C`, tx + 18, yy + 4, { size: 11.5, color: c, weight: c === INK ? 600 : 400 }); }
 }
 
 // ------------------------------------------------------------------ 0 · the dew point: the same water in a shrinking space
@@ -58,7 +59,7 @@ export function dew(D, s, t) {
   const { ctx } = D, st = s.air, d = tdp(st.w), Tc = s.surfT, wet = Tc < d - 0.02, over = Math.max(0, st.w - wSat(Tc));
   // a glass of cold water standing in this air
   const gx0 = 96, gx1 = 236, gy0 = 118, gy1 = BASE0;
-  head(D, 'A cold glass standing in this air', 40, 'left');
+  head(D, tr('A cold glass standing in this air'), 40, 'left');
   for (let i = 0; i < 46; i++) { const x = 40 + rnd(i) * 252, y = TOP + 6 + rnd(i + 20) * (FH - 12); if (x > gx0 - 14 && x < gx1 + 14 && y > gy0 - 8) continue; if (i % 3 === 0) D.vap(x + Math.sin(t + i) * 5, y + Math.cos(t * 0.8 + i) * 5, 2.8); else D.circle(x + Math.sin(t * 1.1 + i) * 4, y + Math.cos(t + i) * 4, 2.2, { fill: tcol(st.T, 0.5) }); }
   ctx.beginPath(); ctx.moveTo(gx0, gy0); ctx.lineTo(gx0 + 14, gy1); ctx.lineTo(gx1 - 14, gy1); ctx.lineTo(gx1, gy0); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill();
   ctx.save(); ctx.clip(); D.rect(gx0, gy0 + 26, gx1 - gx0, gy1 - gy0, { fill: tcol(Tc, 0.5) }); ctx.restore();
@@ -69,15 +70,15 @@ export function dew(D, s, t) {
     for (let i = 0; i < n; i++) { const side = i % 2 ? 1 : -1, ph = (t * (0.12 + 0.02 * (i % 5)) + rnd(i + 3)) % 1, yy = lerp(gy0 + 10, gy1 - 4, ph), edge = side < 0 ? gx0 + 14 * (yy - gy0) / (gy1 - gy0) : gx1 - 14 * (yy - gy0) / (gy1 - gy0); D.drop(edge + side * (3 + rnd(i) * 3), yy, 1.8 + ph * 2.2); }
     D.rect(gx0 - 6, gy1 - 2, gx1 - gx0 + 12, 4, { fill: WATER, r: 2 });
   }
-  foot(D, wet ? 'colder than the dew point: it gets wet' : 'warmer than the dew point: it stays dry', 166, wet ? COLD : INK);
+  foot(D, wet ? tr('colder than the dew point: it gets wet') : tr('warmer than the dew point: it stays dry'), 166, wet ? COLD : INK);
   // the same air three times: as it is, cooled until it is full, and at the surface of the glass
   const sc = FH / Math.max(wSat(Math.max(st.T, Tc)), st.w * 1.15, 0.012), bw = 78, xs = [392, 550, 708];
-  fullness(D, xs[0], bw, st.T, st, sc, { title: `The air, ${fx(st.T)} °C`, note: `${Math.round(rhFromW(st.T, st.w) * 100)} % full` });
-  fullness(D, xs[1], bw, d, st, sc, { title: `Cooled to ${fx(d)} °C`, note: '100 %: dew point' });
-  fullness(D, xs[2], bw, Tc, st, sc, { title: `At the glass, ${fx(Tc)} °C`, note: wet ? `${fx(over * 1000)} g condense` : `${Math.round(rhFromW(Tc, st.w) * 100)} % full` });
+  fullness(D, xs[0], bw, st.T, st, sc, { title: tr('The air, {0} °C', fx(st.T)), note: tr('{0} % full', Math.round(rhFromW(st.T, st.w) * 100)) });
+  fullness(D, xs[1], bw, d, st, sc, { title: tr('Cooled to {0} °C', fx(d)), note: tr('100 %: dew point') });
+  fullness(D, xs[2], bw, Tc, st, sc, { title: tr('At the glass, {0} °C', fx(Tc)), note: wet ? tr('{0} g condense', fx(over * 1000)) : tr('{0} % full', Math.round(rhFromW(Tc, st.w) * 100)) });
   for (const x of [xs[0] + bw + 14, xs[1] + bw + 14]) D.arrow(x, BASE0 - 40, x + 52, BASE0 - 40, MUTED, 1.4);
-  D.text('cool it', xs[0] + bw + 40, BASE0 - 48, { size: 11, color: MUTED, align: 'center' }); D.text(Tc < d ? 'cool it more' : 'the glass', xs[1] + bw + 40, BASE0 - 48, { size: 11, color: MUTED, align: 'center' });
-  D.text(`the same ${fx(st.w * 1000)} g of vapour in each column; the outline is the most the air can hold there`, 810, BASE0 + 48, { size: 11.5, color: MUTED, align: 'right' });
+  D.text(tr('cool it'), xs[0] + bw + 40, BASE0 - 48, { size: 11, color: MUTED, align: 'center' }); D.text(Tc < d ? tr('cool it more') : tr('the glass'), xs[1] + bw + 40, BASE0 - 48, { size: 11, color: MUTED, align: 'center' });
+  D.text(tr('the same {0} g of vapour in each column; the outline is the most the air can hold there', fx(st.w * 1000)), 810, BASE0 + 48, { size: 11.5, color: MUTED, align: 'right' });
 }
 
 // ------------------------------------------------------------------ 1 · one process in a duct
@@ -116,7 +117,7 @@ export function duct(D, s, t) {
   D.text(s.title ?? '', (dx0 + dx1) / 2, y1 + (dev === 'wetcoil' ? 54 : 24), { size: 12.5, weight: 600, align: 'center' });
   D.tag(x0 + 6, y1 + 26, s.a, { id: s.ids?.[0] ?? 'A' });
   D.tag(x1 - 6, y1 + 26, s.b, { id: s.ids?.[1] ?? 'B', align: 'right' });
-  D.arrow(x0 + 8, y0 - 16, x0 + 70, y0 - 16, MUTED, 1.4); D.text('air', x0 + 78, y0 - 12, { size: 11.5, color: MUTED });
+  D.arrow(x0 + 8, y0 - 16, x0 + 70, y0 - 16, MUTED, 1.4); D.text(tr('air'), x0 + 78, y0 - 12, { size: 11.5, color: MUTED });
   if (s.note) D.text(s.note, VW / 2, 372, { size: 12, color: MUTED, align: 'center' });
 }
 
@@ -126,11 +127,11 @@ export function coilSection(D, s, t) {
   const col = c.heating ? HOT : COLD, dew = tdp(s.airIn.w);
   // drawing: water in the tube, the copper wall, aluminium fins standing out of it, air between the fins
   const tx = 44, ty = 60, th = 150;
-  D.text('water', tx + 34, ty - 8, { size: 11.5, color: col, align: 'center' });
+  D.text(tr('water'), tx + 34, ty - 8, { size: 11.5, color: col, align: 'center' });
   D.rect(tx, ty, 68, th, { fill: tcol(Tw, 0.22) });
   for (let i = 0; i < 16; i++) { const u = (rnd(i) + t * 0.12 * clamp(c.waterVel, 0.2, 3)) % 1; D.circle(tx + 8 + rnd(i + 9) * 52, ty + th - u * th, 2.4, { fill: tcol(Tw) }); }
   D.rect(tx + 68, ty, 12, th, { fill: '#5d5a55' });
-  D.text('copper', tx + 74, ty + th + 14, { size: 11.5, color: INK2, align: 'center' });
+  D.text(tr('copper'), tx + 74, ty + th + 14, { size: 11.5, color: INK2, align: 'center' });
   const fx0 = tx + 80, fx1 = 400, gap = clamp(c.geo.finPitch * 9, 9, 40), wet = Ts < dew && !c.heating;
   D.rect(fx0, ty, fx1 - fx0, th, { fill: '#fff' });
   const fins = []; for (let y = ty + gap / 2; y < ty + th - 2; y += gap) fins.push(y);
@@ -141,32 +142,32 @@ export function coilSection(D, s, t) {
   }
   // air crosses between the fins, towards the reader in a real coil; drawn left to right here
   for (let i = 0; i < 34; i++) { const lane = Math.floor(rnd(i) * (fins.length + 1)), y = ty + lane * gap + (rnd(i + 3) - 0.5) * (gap - 8), u = (rnd(i + 5) + t * 0.2) % 1; if (y > ty + 3 && y < ty + th - 3) D.circle(fx1 - u * (fx1 - fx0 - 6), y, 2.4, { fill: tcol(lerp(Tair, lerp(Tair, Ts, 0.55), u)) }); }
-  D.text('aluminium fins, air in between', (fx0 + fx1) / 2, ty - 8, { size: 11.5, color: INK2, align: 'center' });
-  D.text(`${Math.round(1000 / c.geo.finPitch)} fins per metre · fin efficiency ${Math.round(c.etaF * 100)} %`, (fx0 + fx1) / 2, ty + th + 14, { size: 11.5, color: MUTED, align: 'center' });
+  D.text(tr('aluminium fins, air in between'), (fx0 + fx1) / 2, ty - 8, { size: 11.5, color: INK2, align: 'center' });
+  D.text(tr('{0} fins per metre · fin efficiency {1} %', Math.round(1000 / c.geo.finPitch), Math.round(c.etaF * 100)), (fx0 + fx1) / 2, ty + th + 14, { size: 11.5, color: MUTED, align: 'center' });
 
   // the temperature across the chain, with the dew point of the air drawn through it
   const gx0 = 452, gx1 = 800, gy0 = 64, gy1 = 206, q = (Ts - Tw) / (c.R.water + c.R.copper);
   const Twall = Tw + q * c.R.water, Tfin = lerp(Tair, Ts, c.etaO);
-  const pts = [['water', Tw], ['tube inside', Twall], ['tube outside', Ts], ['fin, mean', Tfin], ['air', Tair]];
+  const pts = [[tr('water'), Tw], [tr('tube inside'), Twall], [tr('tube outside'), Ts], [tr('fin, mean'), Tfin], [tr('air'), Tair]];
   const lo = Math.min(Tw, Tair, dew) - 2, hi = Math.max(Tw, Tair) + 2, yy = T => gy1 - (T - lo) / (hi - lo) * (gy1 - gy0), xx = i => gx0 + 24 + i * (gx1 - gx0 - 48) / 4;
-  D.text('Temperature from the water to the air, °C', gx0, ty - 8, { size: 11.5, color: MUTED });
+  D.text(tr('Temperature from the water to the air, °C'), gx0, ty - 8, { size: 11.5, color: MUTED });
   D.rect(gx0, gy0 - 6, gx1 - gx0, gy1 - gy0 + 12, { fill: '#fff', stroke: LINE });
-  if (!c.heating) { D.line(gx0, yy(dew), gx1, yy(dew), VAP, 1.2, [4, 3]); D.text(`dew point of the air ${fx(dew)}`, gx0 + 6, yy(dew) - 5, { size: 10.5, color: '#4f6f8f' }); }
+  if (!c.heating) { D.line(gx0, yy(dew), gx1, yy(dew), VAP, 1.2, [4, 3]); D.text(tr('dew point of the air {0}', fx(dew)), gx0 + 6, yy(dew) - 5, { size: 10.5, color: '#4f6f8f' }); }
   D.poly(pts.map((q2, i) => [xx(i), yy(q2[1])]), INK, 2);
   pts.forEach((q2, i) => { const below = !c.heating && q2[1] < dew && i >= 2 && i <= 3; D.circle(xx(i), yy(q2[1]), 4, { fill: below ? WATER : tcol(q2[1]), stroke: '#fff', lw: 1.5 }); D.text(fx(q2[1]), xx(i), yy(q2[1]) + (c.heating ? 17 : -9), { size: 11.5, weight: 600, align: 'center', halo: true }); D.text(q2[0], xx(i), gy1 + 22, { size: 10.5, color: MUTED, align: 'center' }); });
 
   // where the resistance sits
-  const R = c.R, parts = [['water film', R.water, col], ['copper', R.copper, '#5d5a55'], ['fins', R.fin, '#a29d95'], ['air film', R.air, INK2]], tot = parts.reduce((a, b) => a + b[1], 0);
+  const R = c.R, parts = [[tr('water film'), R.water, col], [tr('copper'), R.copper, '#5d5a55'], [tr('fins'), R.fin, '#a29d95'], [tr('air film'), R.air, INK2]], tot = parts.reduce((a, b) => a + b[1], 0);
   const bx0 = 44, bx1 = 800, byy = 290; let x = bx0;
-  D.text('Resistance to the heat flow, share of the total', bx0, byy - 10, { size: 11.5, color: MUTED });
+  D.text(tr('Resistance to the heat flow, share of the total'), bx0, byy - 10, { size: 11.5, color: MUTED });
   for (const [name, r, colr] of parts) {
     const w = r / tot * (bx1 - bx0); D.rect(x, byy, Math.max(1, w - 1.5), 22, { fill: colr });
     if (w > 46) { D.text(`${name} ${Math.round(r / tot * 100)} %`, x + w / 2, byy + 40, { size: 11.5, align: 'center', color: INK2 }); }
-    else D.text(`${name} ${r / tot < 0.01 ? '<1' : Math.round(r / tot * 100)} %`, x + w / 2 + (name === 'copper' ? 0 : 0), byy + 56, { size: 11, align: 'center', color: MUTED });
+    else D.text(`${name} ${r / tot < 0.01 ? '<1' : Math.round(r / tot * 100)} %`, x + w / 2, byy + 56, { size: 11, align: 'center', color: MUTED });
     x += w;
   }
-  D.text(`Air-side surface ${fx(c.area.air)} m², ${Math.round(c.area.air / c.area.tube)} times the inside of the tubes`, bx0, 374, { size: 12, color: INK2 });
-  if (wet) D.text('surface below the dew point: it is wet', bx1, 374, { size: 12, color: COLD, align: 'right', weight: 600 });
+  D.text(tr('Air-side surface {0} m², {1} times the inside of the tubes', fx(c.area.air), Math.round(c.area.air / c.area.tube)), bx0, 374, { size: 12, color: INK2 });
+  if (wet) D.text(tr('surface below the dew point: it is wet'), bx1, 374, { size: 12, color: COLD, align: 'right', weight: 600 });
 }
 
 // ------------------------------------------------------------------ 3–5 · the coil at work
@@ -185,8 +186,8 @@ export function coilFlow(D, s, t) {
     D.tubes(cx0 + rw * (r + 0.5), y0 + 4, y1 - 4, 5, tcol((a.Tw + b.Tw) / 2), clamp(rw * 0.24, 5, 8), r % 2 === 1);
   }
   // water: in at the side where the air leaves, out where the air enters (counterflow)
-  D.arrow(cx1 + 34, y0 - 34, cx1 - 6, y0 - 10, col, 2); D.text(`water in ${fx(s.water.Tin)} °C`, cx1 + 40, y0 - 34, { size: 12, weight: 600, color: col });
-  D.arrow(cx0 + 6, y0 - 10, cx0 - 34, y0 - 34, tcol(c.waterOut), 2); D.text(`water out ${fx(c.waterOut)} °C`, cx0 - 40, y0 - 34, { size: 12, weight: 600, color: tcol(c.waterOut), align: 'right' });
+  D.arrow(cx1 + 34, y0 - 34, cx1 - 6, y0 - 10, col, 2); D.text(tr('water in {0} °C', fx(s.water.Tin)), cx1 + 40, y0 - 34, { size: 12, weight: 600, color: col });
+  D.arrow(cx0 + 6, y0 - 10, cx0 - 34, y0 - 34, tcol(c.waterOut), 2); D.text(tr('water out {0} °C', fx(c.waterOut)), cx0 - 40, y0 - 34, { size: 12, weight: 600, color: tcol(c.waterOut), align: 'right' });
   D.text(`${fx(s.water.flow * 3600, 0)} L/h`, 420, y0 - 34, { size: 11.5, color: MUTED, align: 'center' });
   // condensate: only where and when the calculation says so
   const kgh = c.condensate * 3600, px0 = cx0 - 12, px1 = cx1 + 12;
@@ -199,8 +200,8 @@ export function coilFlow(D, s, t) {
     }
     D.rect(px0 + 7, y1 + 16, px1 - px0 - 14, 6, { fill: WATER });
     D.line(px1 - 4, y1 + 19, px1 + 26, y1 + 19, WATER, 3); const ph = (t * rate) % 1; D.drop(px1 + 26, y1 + 22 + ph * 16, 2.4);
-    D.text(`${fx(kgh, kgh < 10 ? 2 : 1)} kg/h of water`, px1 + 40, y1 + 24, { size: 12.5, weight: 600, color: COLD });
-  } else if (!c.heating) D.text('dry: no condensate', px1 + 14, y1 + 22, { size: 12, color: MUTED });
+    D.text(tr('{0} kg/h of water', fx(kgh, kgh < 10 ? 2 : 1)), px1 + 40, y1 + 24, { size: 12.5, weight: 600, color: COLD });
+  } else if (!c.heating) D.text(tr('dry: no condensate'), px1 + 14, y1 + 22, { size: 12, color: MUTED });
   D.tag(x0 + 6, y1 + 26, s.airIn, { id: s.ids?.[0] ?? '1' });
   D.tag(x1 - 6, y1 + 26, c.out, { id: s.ids?.[1] ?? '2', align: 'right' });
 
@@ -217,10 +218,10 @@ export function coilFlow(D, s, t) {
     D.poly(path.map((q, i) => [X(i), Y(q.Tw)]), col, 1.3, [2, 3]);
     D.poly([[X(0), Y(path[1].Ts)], ...path.slice(1).map((q, i) => [X(i + 0.5), Y(q.Ts)])], col, 2.4);
     D.poly(path.map((q, i) => [X(i), Y(q.T)]), INK, 2);
-    const ends = [['air', path[N].T, INK], ['surface', path[N].Ts, col], ['water', path[N].Tw, col]]; if (!c.heating) ends.push(['dew point', dewAt[N], '#4f6f8f']);
+    const ends = [[tr('air'), path[N].T, INK], [tr('surface'), path[N].Ts, col], [tr('water'), path[N].Tw, col]]; if (!c.heating) ends.push([tr('dew point'), dewAt[N], '#4f6f8f']);
     ends.sort((a, b) => Y(a[1]) - Y(b[1])); let last = -99;
     for (const e of ends) { let yv = Y(e[1]) + 4; if (yv - last < 12) yv = last + 12; last = yv; D.text(`${e[0]} ${fx(e[1])} °C`, gx1 + 8, yv, { size: 11, color: e[2] }); }
-    D.text('Temperatures through the rows, °C', gx0, py0 - 7, { size: 11, color: MUTED });
+    D.text(tr('Temperatures through the rows, °C'), gx0, py0 - 7, { size: 11, color: MUTED });
   }
   {
     const gx0 = 450, gx1 = 690, m = c.mAir ?? 0, sgn = c.heating ? -1 : 1, cpm = CP_AIR + s.airIn.w * CP_VAP, h0 = h(s.airIn.T, s.airIn.w);
@@ -231,10 +232,10 @@ export function coilFlow(D, s, t) {
     D.area([[X(0), py1], ...qS.map((v, i) => [X(i), Y(v)]), [X(N), py1]], 'rgba(200,68,47,.78)');
     if (qT[N] - qS[N] > 0.01) D.hatchArea([...qS.map((v, i) => [X(i), Y(v)]), ...qT.map((v, i) => [X(i), Y(v)]).reverse()], VAP, 4);
     D.poly(qT.map((v, i) => [X(i), Y(v)]), INK, 1.8);
-    D.text(c.heating ? 'Heat given to the air so far, kW' : 'Heat taken out of the air so far, kW', gx0, py0 - 7, { size: 11, color: MUTED });
-    D.text(`total ${fx(qT[N])} kW`, gx1 + 8, py0 + 12, { size: 12, weight: 600, color: INK });
-    if (qT[N] - qS[N] > 0.01) D.text(`latent ${fx(qT[N] - qS[N])}`, gx1 + 8, py0 + 30, { size: 11, color: '#4f6f8f' });
-    D.text(`sensible ${fx(qS[N])}`, gx1 + 8, py0 + 46, { size: 11, color: HOT });
+    D.text(c.heating ? tr('Heat given to the air so far, kW') : tr('Heat taken out of the air so far, kW'), gx0, py0 - 7, { size: 11, color: MUTED });
+    D.text(tr('total {0} kW', fx(qT[N])), gx1 + 8, py0 + 12, { size: 12, weight: 600, color: INK });
+    if (qT[N] - qS[N] > 0.01) D.text(tr('latent {0}', fx(qT[N] - qS[N])), gx1 + 8, py0 + 30, { size: 11, color: '#4f6f8f' });
+    D.text(tr('sensible {0}', fx(qS[N])), gx1 + 8, py0 + 46, { size: 11, color: HOT });
   }
 }
 
@@ -253,7 +254,7 @@ export function room(D, s, t) {
   for (let x = ux0 + 88; x < ux0 + 126; x += 5) D.line(x, uy0 + 5, x, uy1 - 5, '#cbc6bc', 1);
   D.tubes(ux0 + 98, uy0 + 4, uy1 - 4, 3, tcol(s.water.Tin), 5); D.tubes(ux0 + 116, uy0 + 4, uy1 - 4, 3, tcol(c.waterOut), 5, true);
   D.circle(ux0 + 40, (uy0 + uy1) / 2, 15, { stroke: INK, lw: 1.2 }); for (let k = 0; k < 3; k++) { const a = t * 3 + k * 2.094; D.line(ux0 + 40, (uy0 + uy1) / 2, ux0 + 40 + Math.cos(a) * 13, (uy0 + uy1) / 2 + Math.sin(a) * 13, INK, 2); }
-  D.text('fan coil', ux0, uy1 + 14, { size: 11.5, color: MUTED });
+  D.text(tr('fan coil'), ux0, uy1 + 14, { size: 11.5, color: MUTED });
   // air loop: a closed path through the unit and round the room
   const loop = [[ux0 + 6, 86], [ux1 + 10, 86], [rx1 - 40, 96], [rx1 - 30, 240], [rx1 - 110, 296], [150, 300], [58, 250], [54, 130], [ux0 + 6, 86]];
   const len = []; let L = 0; for (let i = 1; i < loop.length; i++) { const d = Math.hypot(loop[i][0] - loop[i - 1][0], loop[i][1] - loop[i - 1][1]); len.push(d); L += d; }
@@ -272,21 +273,21 @@ export function room(D, s, t) {
     D.vap(x + 9 + Math.sin(t + i) * 3, ry1 - 56 - ph * 46, 2.6, 1 - ph);
     ctx.globalAlpha = 0.8 * (1 - ph); D.poly([0, 1, 2, 3, 4].map(j => [x - 10 + (j % 2 ? 3 : -3), ry1 - 54 - ph * 30 - j * 5]), HOT, 1.3); ctx.globalAlpha = 1;
   }
-  D.text(`${s.people} people`, 250, ry1 + 16, { size: 11.5, color: MUTED });
-  D.tag(rx1 - 12, ry0 + 150, eq, { id: 'Room', align: 'right' });
-  D.tag(ux1 + 14, uy0 + 44, c.out, { id: 'Supply' });
+  D.text(tr('{0} people', s.people), 250, ry1 + 16, { size: 11.5, color: MUTED });
+  D.tag(rx1 - 12, ry0 + 150, eq, { id: tr('Room'), align: 'right' });
+  D.tag(ux1 + 14, uy0 + 44, c.out, { id: tr('Supply') });
   // drain
   const kgh = c.condensate * 3600;
   D.line(ux0 + 107, uy1, ux0 + 107, uy1 + 4, INK, 1);
   if (kgh > 0.005) { const ph = (t * clamp(0.2 + kgh * 0.1, 0.2, 1)) % 1; D.drop(ux0 + 107, uy1 + 8 + ph * 26, 2.6); D.text(`${fx(kgh, 2)} kg/h`, ux0 + 116, uy1 + 34, { size: 12, weight: 600, color: COLD }); }
-  else D.text('dry coil', ux0 + 116, uy1 + 34, { size: 12, color: MUTED });
+  else D.text(tr('dry coil'), ux0 + 116, uy1 + 34, { size: 12, color: MUTED });
   // valve
-  D.text(`water ${fx(s.water.Tin)} °C · valve ${Math.round(f.valve * 100)} % open`, rx0, ry0 - 9, { size: 12, color: f.met ? INK2 : HOT, weight: f.met ? 400 : 600 });
+  D.text(tr('water {0} °C · valve {1} % open', fx(s.water.Tin), Math.round(f.valve * 100)), rx0, ry0 - 9, { size: 12, color: f.met ? INK2 : HOT, weight: f.met ? 400 : 600 });
 
   // the room humidity settling, from where the lounge was to where this coil leaves it
   const gx0 = 606, gx1 = 806, gy0 = 82, gy1 = 262, ser = f.series, ws = ser.map(q => q.w * 1000).concat(eq.w * 1000), lo = Math.floor(Math.min(...ws) - 1), hi = Math.ceil(Math.max(...ws) + 1);
   const X = i => gx0 + i / (ser.length - 1) * (gx1 - gx0), Y = v => gy1 - (v - lo) / (hi - lo) * (gy1 - gy0);
-  D.text('Room humidity, g/kg', gx0, gy0 - 22, { size: 11.5, color: MUTED });
+  D.text(tr('Room humidity, g/kg'), gx0, gy0 - 22, { size: 11.5, color: MUTED });
   D.rect(gx0, gy0, gx1 - gx0, gy1 - gy0, { fill: '#fff', stroke: LINE });
   D.line(gx0, Y(eq.w * 1000), gx1, Y(eq.w * 1000), VAP, 1.2, [4, 3]);
   const n = ser.length, head = D.env.still ? n - 1 : Math.min(n - 1, ((t * 0.22) % 1.35) * (n - 1));
@@ -295,10 +296,10 @@ export function room(D, s, t) {
   D.area([...pts, [pts.at(-1)[0], Y(eq.w * 1000)], [pts[0][0], Y(eq.w * 1000)]], 'rgba(111,138,166,.22)');
   D.poly(pts, INK, 2); const lp = pts.at(-1); D.circle(lp[0], lp[1], 3.5, { fill: INK });
   D.text(`${hi}`, gx0 - 5, gy0 + 9, { size: 10.5, color: SOFT, align: 'right' }); D.text(`${lo}`, gx0 - 5, gy1, { size: 10.5, color: SOFT, align: 'right' });
-  D.text('now', gx0, gy1 + 14, { size: 10.5, color: SOFT }); D.text(`${Math.round(ser.at(-1).t / 60)} min`, gx1, gy1 + 14, { size: 10.5, color: SOFT, align: 'right' });
-  D.text(`settles at ${fx(eq.w * 1000)} g/kg`, gx0, gy1 + 38, { size: 12.5, weight: 600 });
-  D.text(`${Math.round(eq.rh * 100)} % at ${fx(eq.T)} °C`, gx0, gy1 + 54, { size: 12, color: MUTED });
-  if (!f.met) D.text('coil at full flow, load not met', gx0, gy1 + 76, { size: 12, weight: 600, color: HOT });
+  D.text(tr('now'), gx0, gy1 + 14, { size: 10.5, color: SOFT }); D.text(`${Math.round(ser.at(-1).t / 60)} min`, gx1, gy1 + 14, { size: 10.5, color: SOFT, align: 'right' });
+  D.text(tr('settles at {0} g/kg', fx(eq.w * 1000)), gx0, gy1 + 38, { size: 12.5, weight: 600 });
+  D.text(tr('{0} % at {1} °C', Math.round(eq.rh * 100), fx(eq.T)), gx0, gy1 + 54, { size: 12, color: MUTED });
+  if (!f.met) D.text(tr('coil at full flow, load not met'), gx0, gy1 + 76, { size: 12, weight: 600, color: HOT });
 }
 
 // ------------------------------------------------------------------ 7 · the person
@@ -311,30 +312,30 @@ export function person(D, s, t) {
   for (let i = 0; i < 5; i++) { const ph = (t * 0.5 + rnd(i + 60)) % 1; D.vap(px + 26 + ph * 46, py - 162 - ph * 14 + rnd(i) * 6, 2.3, 1 - ph); }
   for (let i = 0; i < 7; i++) { const ph = (t * 0.3 + rnd(i + 80)) % 1, x = px - 30 + i * 10; ctx.globalAlpha = 1 - ph; D.poly([0, 1, 2, 3, 4, 5].map(j => [x + (j % 2 ? 3.5 : -3.5), py - 198 - ph * 36 - j * 6]), HOT, 1.5); ctx.globalAlpha = 1; }
   for (let i = 0; i < 4; i++) { const ph = (t * 0.45 + i / 4) % 1; ctx.globalAlpha = 1 - ph; D.arrow(px - 44 - ph * 40, py - 150 + i * 28, px - 64 - ph * 40, py - 150 + i * 28, HOT, 1.6, 6); ctx.globalAlpha = 1; }
-  D.text('convection', px - 10, 52, { size: 11, color: HOT, align: 'center' }); D.text('radiation', 46, py - 176, { size: 11, color: HOT, align: 'center' });
-  D.text('evaporation', px + 124, py - 176, { size: 11, color: '#4f6f8f', align: 'center' });
+  D.text(tr('convection'), px - 10, 52, { size: 11, color: HOT, align: 'center' }); D.text(tr('radiation'), 46, py - 176, { size: 11, color: HOT, align: 'center' });
+  D.text(tr('evaporation'), px + 124, py - 176, { size: 11, color: '#4f6f8f', align: 'center' });
   D.text(`${fx(s.ta)} °C · ${Math.round(s.rh * 100)} %`, px, py + 26, { size: 13, weight: 600, align: 'center' });
   D.text(`${fx(s.met, 1)} met · ${fx(s.clo, 1)} clo`, px, py + 42, { size: 11.5, color: MUTED, align: 'center' });
 
   // where the body's heat goes, W per m² of skin
-  const bx = 330, bw = 300, items = [['Convection', P.conv, HOT, 0], ['Radiation', P.rad, HOT, 0], ['Evaporation from the skin', c.eSkin, VAP, 1], ['Breathing', P.respL + P.respS, VAP, 1]], k = bw / 45;
-  D.text('Where the body heat goes, W/m²', bx, 62, { size: 11.5, color: MUTED });
+  const bx = 330, bw = 300, items = [[tr('Convection'), P.conv, HOT, 0], [tr('Radiation'), P.rad, HOT, 0], [tr('Evaporation from the skin'), c.eSkin, VAP, 1], [tr('Breathing'), P.respL + P.respS, VAP, 1]], k = bw / 45;
+  D.text(tr('Where the body heat goes, W/m²'), bx, 62, { size: 11.5, color: MUTED });
   items.forEach(([name, v, col, hat], i) => { const y = 78 + i * 34, w = Math.max(0, v) * k; if (hat) D.hatch(bx, y, w, 14, col); else D.rect(bx, y, w, 14, { fill: col }); D.text(name, bx, y + 27, { size: 11.5, color: INK2 }); D.text(fx(v), bx + Math.max(w, 0) + 8, y + 12, { size: 12, weight: 600 }); });
   const gen = P.M, lost = P.conv + P.rad + c.eSkin + P.respL + P.respS;
-  D.text(`produces ${fx(gen, 0)} · gets rid of ${fx(lost, 0)} W/m²`, bx, 232, { size: 12, color: INK2 });
+  D.text(tr('produces {0} · gets rid of {1} W/m²', fx(gen, 0), fx(lost, 0)), bx, 232, { size: 12, color: INK2 });
   // skin wettedness
-  D.text('Skin that has to be wet to evaporate the sweat (estimate)', bx, 262, { size: 11.5, color: MUTED });
+  D.text(tr('Skin that has to be wet to evaporate the sweat (estimate)'), bx, 262, { size: 11.5, color: MUTED });
   D.rect(bx, 270, bw, 10, { fill: LINE2 }); D.rect(bx, 270, bw * c.wet, 10, { fill: WATER }); D.text(`${Math.round(c.wet * 100)} %`, bx + bw + 8, 280, { size: 12, weight: 600 });
   // PMV scale
   const sx0 = bx, sx1 = 806, sy = 336, X = v => sx0 + (clamp(v, -3, 3) + 3) / 6 * (sx1 - sx0);
-  D.text('Predicted mean vote (ISO 7730)', sx0, sy - 22, { size: 11.5, color: MUTED });
+  D.text(tr('Predicted mean vote (ISO 7730)'), sx0, sy - 22, { size: 11.5, color: MUTED });
   const g = ctx.createLinearGradient(sx0, 0, sx1, 0); g.addColorStop(0, COLD); g.addColorStop(0.5, '#e9e5dd'); g.addColorStop(1, HOT);
   D.rect(sx0, sy - 6, sx1 - sx0, 12, { fill: g, r: 6 });
   D.rect(X(-0.5), sy - 10, X(0.5) - X(-0.5), 20, { stroke: INK, lw: 1.2, r: 4 });
-  ['cold', 'cool', 'slightly cool', 'neutral', 'slightly warm', 'warm', 'hot'].forEach((n, i) => { if (i % 3 === 0 || i === 3) D.text(n, X(i - 3), sy + 26, { size: 10.5, color: MUTED, align: i === 0 ? 'left' : i === 6 ? 'right' : 'center' }); });
+  ['cold', 'cool', 'slightly cool', 'neutral', 'slightly warm', 'warm', 'hot'].forEach((n, i) => { if (i % 3 === 0 || i === 3) D.text(tr(n), X(i - 3), sy + 26, { size: 10.5, color: MUTED, align: i === 0 ? 'left' : i === 6 ? 'right' : 'center' }); });
   D.circle(X(c.pmv), sy, 8, { fill: INK, stroke: '#fff', lw: 2 });
   D.text(`${c.pmv > 0 ? '+' : ''}${fx(c.pmv, 2)}`, X(c.pmv), sy - 16, { size: 13, weight: 600, align: 'center', halo: true });
-  D.text(`${fx(c.ppd, 0)} % dissatisfied`, sx1, sy - 22, { size: 12.5, weight: 600, align: 'right' });
+  D.text(tr('{0} % dissatisfied', fx(c.ppd, 0)), sx1, sy - 22, { size: 12.5, weight: 600, align: 'right' });
 }
 
 export { mixAt };

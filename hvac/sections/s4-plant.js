@@ -3,6 +3,7 @@ import { C, el, text, box, line, path, circle, drop, heat, coil } from '../lib/s
 import { fx } from '../lib/pchart.js';
 import { pws, tdp, twb, wFromRh } from '../../systems/psychro.js';
 import { RADIANT, HEATWATER, MOLECULES } from './s4-extra.js';
+import { tr, LANG } from '../lib/i18n.js';
 
 const K = 273.15;
 // rule of thumb: half of the ideal (Carnot) machine, temperatures of evaporation and condensation
@@ -63,7 +64,8 @@ export default {
         text(g0, 445, 82, 'supply', { size: 19, color: C.muted, anchor: 'middle' });
         text(g0, 445, 168, 'return', { size: 19, color: C.muted, anchor: 'middle' });
         coil(g0, 690, 118, 56, 120, C.ink2);
-        text(g0, 690, 210, 'coil', { size: 20, anchor: 'middle', color: C.muted });
+        // its own translation key: 'coil' alone is the subscript of the formulas
+        text(g0, 690, 210, LANG === 'en' ? 'coil' : 'coil (label)', { size: 20, anchor: 'middle', color: C.muted });
         // the temperature scale
         const X = t => 60 + t * 10, Y0 = 430;
         line(g0, X(0), Y0, X(80), Y0, { color: C.ink2, w: 2 });
@@ -434,11 +436,11 @@ export default {
       title: 'Three ways to make chilled water',
       cite: 'S3 (1) · ASHRAE HVAC Systems and Equipment 2024',
       html: `<div class="cols" style="--n:3">
-        <div class="card" data-step="1"><h4>Air-cooled chiller</h4>Condenser fans on the roof. Simple, no water.<br><span class="muted">Condenses at 45–50 °C · COP ≈ ${fx(N.cAir, 1)}</span></div>
-        <div class="card cold" data-step="2"><h4>Water-cooled + tower</h4>A cooling tower takes the condenser towards the wet bulb.<br><span class="muted">Condenses near 35 °C · COP ≈ ${fx(N.cTower, 1)} · water treatment and Legionella control (RD 487/2022)</span></div>
-        <div class="card hot" data-step="3"><h4>Absorption chiller</h4>Driven by <b>heat</b>, not a compressor: waste heat, cogeneration → trigeneration. Water is the refrigerant, boiling at ~1 kPa.<br><span class="muted">Thermal COP ≈ 0.7 single effect, ≈ 1.2 double</span></div>
+        <div class="card" data-step="1"><h4>Air-cooled chiller</h4>${tr('Condenser fans on the roof. Simple, no water.')}<br><span class="muted">Condenses at 45–50 °C · COP ≈ ${fx(N.cAir, 1)}</span></div>
+        <div class="card cold" data-step="2"><h4>Water-cooled + tower</h4>${tr('A cooling tower takes the condenser towards the wet bulb.')}<br><span class="muted">Condenses near 35 °C · COP ≈ ${fx(N.cTower, 1)} · water treatment and Legionella control (RD 487/2022)</span></div>
+        <div class="card hot" data-step="3"><h4>Absorption chiller</h4>${tr('Driven by <b>heat</b>, not a compressor: waste heat, cogeneration → trigeneration. Water is the refrigerant, boiling at ~1 kPa.')}<br><span class="muted">Thermal COP ≈ 0.7 single effect, ≈ 1.2 double</span></div>
       </div>
-      <div data-step="4" style="margin-top:34px" class="card green"><h4>Airports</h4>Large terminals often share a <b>central plant</b> and a district network of chilled and hot water: big machines, a cooling tower, sometimes trigeneration, pipes to every building.</div>`,
+      <div data-step="4" style="margin-top:34px" class="card green"><h4>Airports</h4>${tr('Large terminals often share a <b>central plant</b> and a district network of chilled and hot water: big machines, a cooling tower, sometimes trigeneration, pipes to every building.')}</div>`,
       steps: [
         { say: 'The evaporator side is always the same. What changes is **where the heat goes** and **what drives** the machine.', tag: 'where the heat goes' },
         { say: '**Air-cooled**: simplest, on the roof, but it condenses hot.', tag: 'air-cooled: simple' },

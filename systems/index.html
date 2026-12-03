@@ -37,6 +37,12 @@
   #where { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
   #top .back { font-size: 13px; font-weight: 500; text-decoration: none; color: var(--ink); padding: 6px 10px; border-radius: var(--r-ctl); background: var(--chip); white-space: nowrap; }
   #top .back:hover { background: #e8e4dc; }
+  #top .links { display: flex; gap: 6px; }
+  #top .langs { display: flex; gap: 1px; font-size: 12px; letter-spacing: .03em; }
+  #top .langs a { padding: 5px 5px; border-radius: 6px; color: var(--muted); text-decoration: none; }
+  #top .langs a:hover { color: var(--ink); background: var(--hover); }
+  #top .langs a.on { color: var(--ink); font-weight: 600; }
+  @media (max-width: 1340px) { #top .brand span { display: none; } #where { min-width: 0; overflow: hidden; text-overflow: ellipsis; } #dots { min-width: 90px; } }
 
   /* ---- hero */
   #hero { max-width: 880px; margin: 0 auto; padding: 64px 24px 40px; }
@@ -177,6 +183,7 @@
   @media (max-width: 900px) {
     #where, #top .brand span { display: none; }
     #top { gap: 10px; padding: 0 12px; }
+    #top .back { padding: 5px 8px; font-size: 12.5px; }
     #scrolly { display: block; }
     #stage { height: 50vh; height: 50dvh; padding: 8px 10px 6px; gap: 6px; background: var(--paper); z-index: 5; border-bottom: 1px solid var(--line); }
     #views { grid-template-rows: 1fr; }
@@ -193,55 +200,67 @@
     .chapter-head { padding-top: 14vh; }
     #hero { padding: 36px 16px 20px; }
   }
+  /* ---- phones: the links move to a second row of the top bar */
+  @media (max-width: 640px) {
+    :root { --top-h: 80px; }
+    #top { flex-wrap: wrap; align-content: center; gap: 6px 10px; }
+    #top .links { order: 5; flex: 0 0 100%; min-width: 0; }
+    #top .back { padding: 4px 8px; font-size: 12px; }
+    #top .back span { display: none; }
+  }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .step { transition: none; } }
 </style>
-<script src="data.js"></script>
+<script src="../loads/data.js"></script>
 </head>
 <body>
 <header id="top">
-  <div class="brand">Systems <span>· thermal loads visualizer</span></div>
+  <div class="brand" data-i18n>Systems <span>· thermal loads visualizer</span></div>
   <nav id="dots" aria-label="Chapters"></nav>
   <div id="where"></div>
-  <a class="back" href="class/">Class slides</a>
-  <a class="back" href="index.html">3D room</a>
+  <nav class="links">
+    <a class="back" href="../">MEP<span> Knowledge Base</span></a>
+    <a class="back" href="../hvac/" data-i18n>Class slides</a>
+    <a class="back" href="../loads/" data-i18n>3D room</a>
+  </nav>
+  <nav class="langs" id="langs" aria-label="Language"></nav>
 </header>
 
 <section id="hero">
-  <h1>How a coil, a fan coil and an air handling unit take the load out of the air</h1>
-  <p>The 3D room ends where the load reaches the system. This page follows it from there: water in a copper tube, fins, the air between them, and the water that condenses when the surface is cold enough. Then the unit that brings in outdoor air and recovers heat and moisture from the air it throws away.</p>
-  <p>Scroll to move through it. Every figure is calculated as you read; move a control and the drawing, the psychrometric chart and the balance change together.</p>
-  <p class="src">Starting conditions are the simulated design day of the Zaragoza boarding lounge. Everything else is calculated on this page with a simplified model: it explains how the equipment behaves, it does not select a product.</p>
+  <h1 data-i18n>How a coil, a fan coil and an air handling unit take the load out of the air</h1>
+  <p data-i18n>The 3D room ends where the load reaches the system. This page follows it from there: water in a copper tube, fins, the air between them, and the water that condenses when the surface is cold enough. Then the unit that brings in outdoor air and recovers heat and moisture from the air it throws away.</p>
+  <p data-i18n>Scroll to move through it. Every figure is calculated as you read; move a control and the drawing, the psychrometric chart and the balance change together.</p>
+  <p class="src" data-i18n>Starting conditions are the simulated design day of the Zaragoza boarding lounge. Everything else is calculated on this page with a simplified model: it explains how the equipment behaves, it does not select a product.</p>
   <ol id="toc"></ol>
 </section>
 
 <main id="scrolly">
   <div id="stage">
-    <div class="seg" id="viewSeg"><button data-v="scene" class="on">Equipment</button><button data-v="chart">Chart</button></div>
+    <div class="seg" id="viewSeg"><button data-v="scene" class="on" data-i18n>Equipment</button><button data-v="chart" data-i18n>Chart</button></div>
     <div id="views" data-v="scene">
       <div class="pane ps"><div class="cap"><span id="sceneCap"></span><small id="sceneNote"></small></div><canvas id="scene" role="img"></canvas></div>
-      <div class="pane pc"><div class="cap"><span>Psychrometric chart</span><small id="chartRead" class="num"></small></div><svg id="chart" role="img" aria-label="Psychrometric chart with the process of the current step"></svg></div>
+      <div class="pane pc"><div class="cap"><span data-i18n>Psychrometric chart</span><small id="chartRead" class="num"></small></div><svg id="chart" role="img" aria-label="Psychrometric chart with the process of the current step"></svg></div>
     </div>
     <div id="balance" data-empty="1" aria-live="off">
       <div class="bt"><b id="balTitle"></b><span id="balSub"></span></div>
       <div class="beq">
-        <div class="bcell tot"><div class="k"><i class="sw t"></i>Total</div><div class="v num" id="bT"></div></div>
+        <div class="bcell tot"><div class="k"><i class="sw t"></i><span data-i18n>Total</span></div><div class="v num" id="bT"></div></div>
         <span class="op">=</span>
-        <div class="bcell"><div class="k"><i class="sw s"></i>Sensible</div><div class="v num" id="bS"></div></div>
+        <div class="bcell"><div class="k"><i class="sw s"></i><span data-i18n>Sensible</span></div><div class="v num" id="bS"></div></div>
         <span class="op">+</span>
-        <div class="bcell"><div class="k"><i class="sw l"></i>Latent</div><div class="v num" id="bL"></div></div>
+        <div class="bcell"><div class="k"><i class="sw l"></i><span data-i18n>Latent</span></div><div class="v num" id="bL"></div></div>
       </div>
       <div class="bstack"><div class="bar" id="bStack"><i class="s"></i><i class="l"></i></div><div class="cap" id="bShare"></div></div>
-      <div class="bcell x"><div class="k">Enthalpy</div><div class="v num" id="bH"></div></div>
-      <div class="bcell x"><div class="k">Water</div><div class="v num" id="bW"></div></div>
+      <div class="bcell x"><div class="k" data-i18n>Enthalpy</div><div class="v num" id="bH"></div></div>
+      <div class="bcell x"><div class="k" data-i18n>Water</div><div class="v num" id="bW"></div></div>
     </div>
   </div>
   <div id="steps"></div>
 </main>
 
 <footer id="end">
-  <p>Moist-air properties follow ASHRAE Fundamentals 2017. The coil is marched row by row with a water film, the copper wall, fin efficiency and an air film; where the surface is below the local dew point it condenses (Lewis number 1). Recovery units use fixed efficiencies. Comfort is ISO 7730. The models and their tests are in the <code>systems</code> folder of the <a href="https://github.com/AdriSonet/Thermal-Loads-Visualizer">repository</a>.</p>
-  <p><a href="index.html">Back to the 3D room</a></p>
+  <p data-i18n>Moist-air properties follow ASHRAE Fundamentals 2017. The coil is marched row by row with a water film, the copper wall, fin efficiency and an air film; where the surface is below the local dew point it condenses (Lewis number 1). Recovery units use fixed efficiencies. Comfort is ISO 7730. The models and their tests are in the <code>systems</code> folder of the <a href="https://github.com/AdriSonet/Thermal-Loads-Visualizer">repository</a>.</p>
+  <p><a href="../loads/" data-i18n>Back to the 3D room</a></p>
 </footer>
-<script type="module" src="systems/main.js"></script>
+<script type="module" src="main.js"></script>
 </body>
 </html>

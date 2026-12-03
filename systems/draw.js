@@ -1,5 +1,6 @@
 // Canvas helpers shared by the scenes. Every scene draws in a 840 × 400 box that is scaled to its pane.
 import { rhFromW } from './psychro.js';
+import { num } from './i18n.js';
 
 export const VW = 840, VH = 400;
 export const INK = '#1b1b1b', INK2 = '#3a3a3a', MUTED = '#6e6b66', SOFT = '#a29d95', LINE = '#d6d1c8', LINE2 = '#efece6', PAPER = '#fdfcfa';
@@ -8,7 +9,7 @@ export const HOT = '#c8442f', COLD = '#2f6fc0', VAP = '#6f8aa6', WATER = '#3d86d
 export const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export const lerp = (a, b, f) => a + (b - a) * f;
 export const rnd = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
-export const fx = (v, d = 1) => (Object.is(+v.toFixed(d), -0) ? 0 : +v.toFixed(d)).toFixed(d).replace('-', '−');
+export const fx = (v, d = 1) => num((Object.is(+v.toFixed(d), -0) ? 0 : +v.toFixed(d)).toFixed(d).replace('-', '−'));   // decimal comma in es/ca
 
 // temperature → colour: cold blue, neutral grey around room temperature, hot red
 const C = [[5, 47, 111, 192], [22, 150, 147, 141], [45, 200, 68, 47]];

@@ -2,6 +2,7 @@
 import { C, el, text, box, line, path } from '../lib/svg.js';
 import { st, fx, g_kg, kJ, wFromRh, h, vol } from '../lib/pchart.js';
 import { recovery, coilToSupply, AHU_COIL } from '../../systems/models.js';
+import { tr } from '../lib/i18n.js';
 
 const S32 = 'S3 (2) · HVAC design & dimensioning';
 const EX3 = 'Practicum · Exercise 3';
@@ -26,7 +27,9 @@ const K = {
 K.rest = fx(R.qc - +K.roomKW, 1);
 
 const small = d => { d.style.fontSize = '21px'; return d; };
-const card = (step, cls, title, body) => `<div class="card ${cls}" data-step="${step}"><h4>${title}</h4>${body}</div>`;
+// the body of a card is free text: it is looked up here (its muted span is looked up by the deck)
+const trBody = b => b.split(/(\s?<span class="muted">.*?<\/span>)/).map(p => p.includes('<span class="muted">') ? p : tr(p)).join('');
+const card = (step, cls, title, body) => `<div class="card ${cls}" data-step="${step}"><h4>${title}</h4>${trBody(body)}</div>`;
 
 export default {
   n: 6, name: 'Design and dimensioning',
@@ -77,11 +80,11 @@ export default {
       layout: 'text', title: 'Sizing each piece',
       cite: S32 + ' · slides 6–7',
       html: `<div style="display:grid;grid-template-columns:1fr;gap:20px">
-        <div data-step="1"><span class="formula">P<sub>plant</sub> ≥ Q<sub>max, simultaneous</sub> + ≈10 % + distribution losses</span></div>
-        <div data-step="2"><span class="formula">V<sub>AHU</sub> = max( V<sub>ventilation</sub> ,  Q<sub>s</sub> / (ρ·c<sub>p</sub>·ΔT<sub>supply</sub>) )</span></div>
-        <div data-step="3"><span class="formula">Q<sub>coil</sub> = ṁ · (h<sub>in</sub> − h<sub>out</sub>)</span> <span class="muted" style="font-size:24px">&nbsp; read both h on the chart</span></div>
-        <div data-step="4"><span class="formula">fan: V and total pressure (Pa)</span> <span class="muted" style="font-size:24px">&nbsp; ducts, filters, coils, recovery</span></div>
-        <div data-step="5"><span class="formula">terminals ≥ peak load of their room, at their rated conditions</span></div>
+        <div data-step="1"><span class="formula">${tr('P<sub>plant</sub> ≥ Q<sub>max, simultaneous</sub> + ≈10 % + distribution losses')}</span></div>
+        <div data-step="2"><span class="formula">${tr('V<sub>AHU</sub> = max( V<sub>ventilation</sub> ,  Q<sub>s</sub> / (ρ·c<sub>p</sub>·ΔT<sub>supply</sub>) )')}</span></div>
+        <div data-step="3"><span class="formula">${tr('Q<sub>coil</sub> = ṁ · (h<sub>in</sub> − h<sub>out</sub>)')}</span> <span class="muted" style="font-size:24px">&nbsp; read both h on the chart</span></div>
+        <div data-step="4"><span class="formula">${tr('fan: V and total pressure (Pa)')}</span> <span class="muted" style="font-size:24px">&nbsp; ducts, filters, coils, recovery</span></div>
+        <div data-step="5"><span class="formula">${tr('terminals ≥ peak load of their room, at their rated conditions')}</span></div>
       </div>`,
       steps: [
         { say: 'Five numbers size a system.', tag: 'five numbers' },
@@ -155,7 +158,7 @@ export default {
           <p data-step="5" style="margin:0"><b>3.</b> Draw it: a schematic diagram and a floor layout</p>
         </div>
         <div class="card" data-step="6"><h4>Checklist</h4>
-          ☐ fresh air per room (IDA, l/s)<br>☐ system per room, with a reason<br>☐ AHU: flow, recovery, coils (kW)<br>☐ plant: power ≥ simultaneous load<br>☐ terminals: power ≥ room peak<br>☐ schematic + plan</div>
+          ${tr('☐ fresh air per room (IDA, l/s)<br>☐ system per room, with a reason<br>☐ AHU: flow, recovery, coils (kW)<br>☐ plant: power ≥ simultaneous load<br>☐ terminals: power ≥ room peak<br>☐ schematic + plan')}</div>
       </div>`,
       steps: [
         { say: 'Now it is your turn, with the terminal from the previous exercises.', tag: 'your turn' },
@@ -185,7 +188,7 @@ export default {
         text(g7, 750, 400, 'systems.html', { size: 34, weight: 600, anchor: 'middle', color: C.cold, mono: true });
         text(g7, 750, 446, 'coils, fan coils, the AHU and heat recovery, with every slider live', { size: 22, anchor: 'middle', color: C.muted });
       },
-      html: '<a href="../systems.html" style="position:absolute;left:560px;top:540px;width:480px;height:90px" aria-label="Open the Systems page"></a>',
+      html: `<a href="../systems.html" style="position:absolute;left:560px;top:540px;width:480px;height:90px" aria-label="${tr('Open the Systems page')}"></a>`,
       steps: [
         { say: 'The whole class in one line.', tag: 'one line' },
         { say: 'Read any air on **the chart** from two numbers.', tag: 'read the chart' },

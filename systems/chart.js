@@ -4,6 +4,7 @@
 // every state and every process with its numbers.
 
 import { P_SITE, wSat, wFromRh, rhFromW, h, tdp, twb, vol, H_FG0, CP_AIR, CP_VAP } from './psychro.js';
+import { tr, num } from './i18n.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent?.appendChild(e); return e; };
@@ -14,7 +15,8 @@ export const KIND = { heat: '#c8442f', cool: '#2f6fc0', wet: '#2f6fc0', humid: '
 const W_STEPS = [0.026, 0.034, 0.044, 0.058, 0.074, 0.092], T_STEPS = [45, 52];
 const LIM = { t0: -40, t1: 62, w0: 0, w1: 0.12 }, MIN_T = 1.5, MIN_W = 0.0008;   // how far the view may travel, and how close it may get
 export const niceStep = (span, n, steps) => steps.find(s => span / s <= n) ?? steps.at(-1);
-const sg = (v, d, zero = 0.5 * 10 ** -d) => (Math.abs(v) < zero ? '' : v > 0 ? '+' : '−') + Math.abs(v).toFixed(d);
+const nf = (v, d) => num(v.toFixed(d));                               // decimal comma in es/ca
+const sg = (v, d, zero = 0.5 * 10 ** -d) => (Math.abs(v) < zero ? '' : v > 0 ? '+' : '−') + nf(Math.abs(v), d);
 
 // the view that puts the box {t0,t1,w0,w1} inside the fraction [fx0,fx1] × [fy0,fy1] of the plot (y from the top)
 export function viewAround(b, { fx0 = 0.08, fx1 = 0.92, fy0 = 0.1, fy1 = 0.9 } = {}) {
@@ -44,24 +46,24 @@ export function createChart(svg, { tMin = -10, p = P_SITE } = {}) {
   const inv = (px, py) => ({ T: V.t0 + (px - M.l) / pw() * (V.t1 - V.t0), w: V.w0 + (H - M.b - py) / ph() * (V.w1 - V.w0) });
   const pt = s => `${x(s.T).toFixed(1)},${y(s.w).toFixed(1)}`;
   const txt = (parent, s, X, Y, a = {}) => { const t = el('text', { x: X, y: Y, 'font-size': 10.5, fill: '#6e6b66', ...a }, parent); t.textContent = s; return t; };
-  const name = q => q.id ?? 'air';
+  const name = q => q.id ?? tr('air');
 
   // ------------------------------------------------------------ controls and numbers, in HTML over the chart
   const ui = html('div', 'zui', svg.parentElement), bar = html('div', 'zbar', ui), tab = html('div', 'ztab', ui);
   const button = (label, title, fn) => { const b = html('button', '', bar); b.type = 'button'; b.textContent = label; b.title = title; b.addEventListener('click', fn); return b; };
-  const bFit = button('Fit process', 'Zoom to the points of this step and follow them', () => setMode(mode === 'fit' ? 'full' : 'fit'));
-  const bIn = button('+', 'Zoom in (also Ctrl + wheel, pinch or double click)', () => zoomAt(0.6, M.l + pw() / 2, M.t + ph() / 2, true));
-  const bOut = button('−', 'Zoom out', () => zoomAt(1 / 0.6, M.l + pw() / 2, M.t + ph() / 2, true));
-  const bAll = button('Whole chart', 'Back to the whole chart', () => setMode('full'));
-  const bNum = button('Numbers', 'Every state and process of this step, in numbers', () => { showNum = !showNum; try { localStorage.setItem('sys.numbers', showNum ? 1 : 0); } catch {} renderTable(); if (mode === 'fit') go(fitTarget(), true); });
-  bIn.setAttribute('aria-label', 'Zoom in'); bOut.setAttribute('aria-label', 'Zoom out');
+  const bFit = button(tr('Fit process'), tr('Zoom to the points of this step and follow them'), () => setMode(mode === 'fit' ? 'full' : 'fit'));
+  const bIn = button('+', tr('Zoom in (also Ctrl + wheel, pinch or double click)'), () => zoomAt(0.6, M.l + pw() / 2, M.t + ph() / 2, true));
+  const bOut = button('−', tr('Zoom out'), () => zoomAt(1 / 0.6, M.l + pw() / 2, M.t + ph() / 2, true));
+  const bAll = button(tr('Whole chart'), tr('Back to the whole chart'), () => setMode('full'));
+  const bNum = button(tr('Numbers'), tr('Every state and process of this step, in numbers'), () => { showNum = !showNum; try { localStorage.setItem('sys.numbers', showNum ? 1 : 0); } catch {} renderTable(); if (mode === 'fit') go(fitTarget(), true); });
+  bIn.setAttribute('aria-label', tr('Zoom in')); bOut.setAttribute('aria-label', tr('Zoom out'));
   let showNum = null; try { const v = localStorage.getItem('sys.numbers'); if (v != null) showNum = v === '1'; } catch {}
 
   function renderTable() {
     const on = showNum ?? W >= 560, P = model.points ?? [];
     bNum.setAttribute('aria-pressed', on); tab.hidden = !on || !P.length; if (tab.hidden) return;
     tab.style.maxHeight = Math.max(80, H - 76) + 'px'; tab.classList.toggle('wide', H < 430 && W > 760);
-    const rows = P.map((q, i) => `<tr data-i="${i}" tabindex="0"><th><i style="background:${q.hollow ? '#fff' : q.color ?? '#1b1b1b'};border-color:${q.color ?? '#1b1b1b'}"></i><span>${esc(name(q))}</span></th><td>${q.T.toFixed(1)}</td><td>${Math.round(rhFromW(q.T, q.w, p) * 100)}</td><td>${(q.w * 1000).toFixed(1)}</td><td>${(h(q.T, q.w) / 1000).toFixed(1)}</td></tr>`).join('');
+    const rows = P.map((q, i) => `<tr data-i="${i}" tabindex="0"><th><i style="background:${q.hollow ? '#fff' : q.color ?? '#1b1b1b'};border-color:${q.color ?? '#1b1b1b'}"></i><span>${esc(name(q))}</span></th><td>${nf(q.T, 1)}</td><td>${Math.round(rhFromW(q.T, q.w, p) * 100)}</td><td>${nf(q.w * 1000, 1)}</td><td>${nf(h(q.T, q.w) / 1000, 1)}</td></tr>`).join('');
     const find = s => P.find(q => Math.abs(q.T - s.T) < 0.03 && Math.abs(q.w - s.w) < 2e-5), seen = new Set(), m = model.m;
     const procs = (model.paths ?? []).map(pa => {
       const a = find(pa.pts[0]), b = find(pa.pts.at(-1)); if (!a || !b || a === b) return '';
@@ -69,8 +71,8 @@ export function createChart(svg, { tMin = -10, p = P_SITE } = {}) {
       const dh = h(b.T, b.w) - h(a.T, a.w), mm = pa.m ?? m;
       return `<tr><th><i class="ln" style="background:${KIND[pa.kind] ?? KIND.mix}"></i><span>${esc(name(a))} → ${esc(name(b))}</span></th><td>${sg(b.T - a.T, 1)}</td><td>${sg((b.w - a.w) * 1000, 1)}</td><td>${sg(dh / 1000, 1)}</td>${m ? `<td>${mm ? sg(mm * dh / 1000, 1) : ''}</td>` : ''}</tr>`;
     }).join('');
-    tab.innerHTML = `<table><thead><tr><th>State</th><td>°C</td><td>% RH</td><td>g/kg</td><td>kJ/kg</td></tr></thead><tbody class="st">${rows}</tbody></table>`
-      + (procs ? `<table><thead><tr><th>Process</th><td>Δ K</td><td>Δ g/kg</td><td>Δ kJ/kg</td>${m ? '<td>kW</td>' : ''}</tr></thead><tbody>${procs}</tbody></table>` : '')
+    tab.innerHTML = `<table><thead><tr><th>${tr('State')}</th><td>°C</td><td>${tr('% RH')}</td><td>g/kg</td><td>kJ/kg</td></tr></thead><tbody class="st">${rows}</tbody></table>`
+      + (procs ? `<table><thead><tr><th>${tr('Process')}</th><td>Δ K</td><td>Δ g/kg</td><td>Δ kJ/kg</td>${m ? '<td>kW</td>' : ''}</tr></thead><tbody>${procs}</tbody></table>` : '')
       + `<p class="zd"></p>`;
     detail();
   }
@@ -78,8 +80,8 @@ export function createChart(svg, { tMin = -10, p = P_SITE } = {}) {
     const d = tab.querySelector('.zd'); if (!d) return;
     for (const r of tab.querySelectorAll('tbody.st tr')) r.classList.toggle('on', +r.dataset.i === hi);
     const q = model.points?.[hi];
-    d.textContent = q ? `${name(q)}: dew point ${tdp(q.w, p).toFixed(1)} °C · wet bulb ${twb(q.T, q.w, p).toFixed(1)} °C · ${vol(q.T, q.w, p).toFixed(3)} m³/kg`
-      : 'Point at a row to find it on the chart; click it to zoom there.';
+    d.textContent = q ? tr('{0}: dew point {1} °C · wet bulb {2} °C · {3} m³/kg', name(q), nf(tdp(q.w, p), 1), nf(twb(q.T, q.w, p), 1), nf(vol(q.T, q.w, p), 3))
+      : tr('Point at a row to find it on the chart; click it to zoom there.');
   }
   const rowOf = e => { const r = e.target.closest?.('tbody.st tr'); return r ? +r.dataset.i : -1; };
   const setHi = i => { if (i === hi) return; hi = i; detail(); drawDynamic(); };
@@ -184,11 +186,11 @@ export function createChart(svg, { tMin = -10, p = P_SITE } = {}) {
     el('polyline', { points: sat.map(pt).join(' '), fill: 'none', stroke: '#1b1b1b', 'stroke-width': 1.4 }, gb);
     el('line', { x1: x(t0), x2: x(t1), y1: y(w0), y2: y(w0), stroke: w0 > 1e-6 ? '#b9b3a8' : '#1b1b1b' }, gStatic);
     el('line', { x1: x(t1), x2: x(t1), y1: y(w0), y2: y(w1), stroke: '#1b1b1b' }, gStatic);
-    for (let T = from(t0, tStep); T <= t1 + 1e-9; T += tStep) txt(gStatic, +T.toFixed(1), x(T), H - M.b + 14, { 'text-anchor': 'middle' });
-    txt(gStatic, 'dry-bulb temperature, °C', x((t0 + t1) / 2), H - 5, { 'text-anchor': 'middle' });
-    for (let w = from(w0, wStep); w <= w1 + 1e-9; w += wStep) txt(gStatic, (w * 1000).toFixed(wStep < 0.001 ? 1 : 0), x(t1) + 6, y(w) + 3.5);
+    for (let T = from(t0, tStep); T <= t1 + 1e-9; T += tStep) txt(gStatic, num(+T.toFixed(1)), x(T), H - M.b + 14, { 'text-anchor': 'middle' });
+    txt(gStatic, tr('dry-bulb temperature, °C'), x((t0 + t1) / 2), H - 5, { 'text-anchor': 'middle' });
+    for (let w = from(w0, wStep); w <= w1 + 1e-9; w += wStep) txt(gStatic, nf(w * 1000, wStep < 0.001 ? 1 : 0), x(t1) + 6, y(w) + 3.5);
     txt(gStatic, 'g/kg', x(t1) + 6, y(w1) - 9);
-    if (full) txt(gStatic, 'enthalpy, kJ/kg', x(tMin) + 4, y(wSat(tMin + 14, p)) - 30, { ...lab, transform: `rotate(-32 ${x(tMin) + 4} ${y(wSat(tMin + 14, p)) - 30})` });
+    if (full) txt(gStatic, tr('enthalpy, kJ/kg'), x(tMin) + 4, y(wSat(tMin + 14, p)) - 30, { ...lab, transform: `rotate(-32 ${x(tMin) + 4} ${y(wSat(tMin + 14, p)) - 30})` });
   }
 
   function drawDynamic() {
@@ -200,12 +202,12 @@ export function createChart(svg, { tMin = -10, p = P_SITE } = {}) {
         const d = tdp(g.w, p);
         dash([x(g.T), y(g.w)], [x(d), y(g.w)]); dash([x(d), y(g.w)], [x(d), base]);
         el('circle', { cx: x(d), cy: y(g.w), r: 3, fill: '#fff', stroke: '#1b1b1b' }, gDyn);
-        txt(gDyn, `dew point ${d.toFixed(1)} °C`, x(d) + 4, base - 5, { fill: '#3a3a3a' });
+        txt(gDyn, tr('dew point {0} °C', nf(d, 1)), x(d) + 4, base - 5, { fill: '#3a3a3a' });
       } else if (g.type === 'wb') {
         const b = twb(g.T, g.w, p);
         dash([x(g.T), y(g.w)], [x(b), y(wSat(b, p))], KIND.humid);
         el('circle', { cx: x(b), cy: y(wSat(b, p)), r: 3, fill: '#fff', stroke: KIND.humid }, gDyn);
-        txt(gDyn, `wet bulb ${b.toFixed(1)} °C`, x(b) - 5, y(wSat(b, p)) - 6, { 'text-anchor': 'end', fill: '#4f6f8f' });
+        txt(gDyn, tr('wet bulb {0} °C', nf(b, 1)), x(b) - 5, y(wSat(b, p)) - 6, { 'text-anchor': 'end', fill: '#4f6f8f' });
       } else if (g.type === 'sat') {
         const w = wSat(g.T, p);
         el('circle', { cx: x(g.T), cy: y(w), r: 3.5, fill: g.color ?? KIND.cool, stroke: '#fff' }, gDyn);
@@ -215,8 +217,8 @@ export function createChart(svg, { tMin = -10, p = P_SITE } = {}) {
       } else if (g.type === 'split') {       // the process taken apart: a sensible leg (sideways) and a latent leg (up or down)
         const c = { T: g.b.T, w: g.a.w };
         if (Math.abs(g.a.T - g.b.T) > 0.05 && Math.abs(g.a.w - g.b.w) > 5e-5) el('polygon', { points: [g.a, c, g.b].map(pt).join(' '), fill: '#1b1b1b', opacity: 0.05 }, gDyn);
-        if (Math.abs(g.a.T - g.b.T) > 0.05) { el('line', { x1: x(g.a.T), y1: y(g.a.w), x2: x(c.T), y2: y(c.w), stroke: KIND.heat, 'stroke-width': 4, opacity: 0.55, 'stroke-linecap': 'round' }, gDyn); txt(gDyn, 'sensible', (x(g.a.T) + x(c.T)) / 2, y(g.a.w) + (g.b.w > g.a.w ? 13 : -7), { 'text-anchor': 'middle', fill: KIND.heat, 'font-size': 10 }); }
-        if (Math.abs(g.a.w - g.b.w) > 5e-5) { el('line', { x1: x(c.T), y1: y(c.w), x2: x(g.b.T), y2: y(g.b.w), stroke: KIND.humid, 'stroke-width': 4, opacity: 0.7, 'stroke-linecap': 'round', 'stroke-dasharray': '1 6' }, gDyn); txt(gDyn, 'latent', x(c.T) + (g.b.T < g.a.T ? -7 : 7), (y(c.w) + y(g.b.w)) / 2 + 3, { 'text-anchor': g.b.T < g.a.T ? 'end' : 'start', fill: '#4f6f8f', 'font-size': 10 }); }
+        if (Math.abs(g.a.T - g.b.T) > 0.05) { el('line', { x1: x(g.a.T), y1: y(g.a.w), x2: x(c.T), y2: y(c.w), stroke: KIND.heat, 'stroke-width': 4, opacity: 0.55, 'stroke-linecap': 'round' }, gDyn); txt(gDyn, tr('sensible'), (x(g.a.T) + x(c.T)) / 2, y(g.a.w) + (g.b.w > g.a.w ? 13 : -7), { 'text-anchor': 'middle', fill: KIND.heat, 'font-size': 10 }); }
+        if (Math.abs(g.a.w - g.b.w) > 5e-5) { el('line', { x1: x(c.T), y1: y(c.w), x2: x(g.b.T), y2: y(g.b.w), stroke: KIND.humid, 'stroke-width': 4, opacity: 0.7, 'stroke-linecap': 'round', 'stroke-dasharray': '1 6' }, gDyn); txt(gDyn, tr('latent'), x(c.T) + (g.b.T < g.a.T ? -7 : 7), (y(c.w) + y(g.b.w)) / 2 + 3, { 'text-anchor': g.b.T < g.a.T ? 'end' : 'start', fill: '#4f6f8f', 'font-size': 10 }); }
       } else if (g.type === 'area') {        // a filled region between states, e.g. the water that condenses
         el('polygon', { points: g.pts.map(pt).join(' '), fill: g.color ?? KIND.cool, opacity: g.opacity ?? 0.16 }, gDyn);
       } else if (g.type === 'band') {           // a horizontal band of humidity ratio, e.g. the comfort range
@@ -236,7 +238,7 @@ export function createChart(svg, { tMin = -10, p = P_SITE } = {}) {
       el('circle', { cx: X, cy: Y, r: q.big ? 6.5 : 4.2, fill: q.hollow ? '#fff' : c, stroke: q.hollow ? c : '#fff', 'stroke-width': 1.5 }, gDyn);
       // zoomed in, a point with room around it carries its own numbers
       const alone = mode !== 'full' && px.every((o, k) => k === i || Math.abs(o[0] - X) > 120 || Math.abs(o[1] - Y) > 16);
-      const note = q.note ?? (alone || (i === hi && mode !== 'full') ? `${q.T.toFixed(1)} °C · ${(q.w * 1000).toFixed(1)} g/kg · ${Math.round(rhFromW(q.T, q.w, p) * 100)} %` : null);
+      const note = q.note ?? (alone || (i === hi && mode !== 'full') ? `${nf(q.T, 1)} °C · ${nf(q.w * 1000, 1)} g/kg · ${Math.round(rhFromW(q.T, q.w, p) * 100)} %` : null);
       if (q.id == null && !note) return;
       const pos = q.pos ?? 'tr', dx = pos.includes('l') ? -8 : 8, dy = pos.includes('b') ? 15 : -8;
       const t = txt(gDyn, '', X + dx, Y + dy, { 'text-anchor': pos.includes('l') ? 'end' : 'start', 'font-size': 11.5, 'font-weight': 600, fill: c, 'paint-order': 'stroke', stroke: '#fdfcfa', 'stroke-width': 3 });
@@ -329,6 +331,6 @@ export function createChart(svg, { tMin = -10, p = P_SITE } = {}) {
     },
     tick, onProbe(cb) { probeCb = cb; }, onHover(cb) { hoverCb = cb; },
     zoom: { fit: () => setMode('fit'), full: () => setMode('full'), get mode() { return mode; }, get view() { return { ...V }; } },
-    describe: s => `${s.T.toFixed(1)} °C · ${(s.w * 1000).toFixed(1)} g/kg · ${Math.round(rhFromW(s.T, s.w, p) * 100)} % · ${(h(s.T, s.w) / 1000).toFixed(1)} kJ/kg`,
+    describe: s => `${nf(s.T, 1)} °C · ${nf(s.w * 1000, 1)} g/kg · ${Math.round(rhFromW(s.T, s.w, p) * 100)} % · ${nf(h(s.T, s.w) / 1000, 1)} kJ/kg`,
   };
 }

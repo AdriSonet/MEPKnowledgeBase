@@ -1,10 +1,11 @@
 // Scenes of the second half: the air handling unit, the plate exchanger, the rotary wheel and the day.
 import { tdp } from './psychro.js';
 import { VW, INK, INK2, MUTED, SOFT, LINE, LINE2, PAPER, HOT, COLD, VAP, WATER, clamp, lerp, rnd, fx, tcol } from './draw.js';
+import { tr } from './i18n.js';
 import { mixAt, figure } from './scenes.js';
 
 const kw = q => `${fx(Math.abs(q) / 1000)} kW`;
-const moved = r => `${kw(r.qSens)} of heat ${r.qSens > 0 ? 'out of' : 'into'} the supply air` + (Math.abs(r.qLat) > 30 ? `, ${kw(r.qLat)} latent ${r.qLat > 0 ? 'out' : 'in'}` : '');
+const moved = r => (r.qSens > 0 ? tr('{0} of heat out of the supply air', kw(r.qSens)) : tr('{0} of heat into the supply air', kw(r.qSens))) + (Math.abs(r.qLat) > 30 ? (r.qLat > 0 ? tr(', {0} latent out', kw(r.qLat)) : tr(', {0} latent in', kw(r.qLat))) : '');
 const one = s => `${fx(s.T)} °C · ${fx(s.w * 1000)} g/kg`;
 
 // ------------------------------------------------------------------ 8 · the air handling unit
@@ -29,7 +30,7 @@ export function ahu(D, s, t) {
 
   // filter
   D.poly(Array.from({ length: 13 }, (_, j) => [176 + (j % 2 ? 7 : -7), yM + 4 + j * (yB1 - yM - 8) / 12]), INK2, 1.2);
-  D.text('filter', 176, yB1 + 14, { size: 10.5, color: SOFT, align: 'center' });
+  D.text(tr('filter'), 176, yB1 + 14, { size: 10.5, color: SOFT, align: 'center' });
   // recovery
   if (has && !wheel) {
     ctx.beginPath(); ctx.moveTo(rx, yT0 + 6); ctx.lineTo(rx + 74, yM); ctx.lineTo(rx, yB1 - 6); ctx.lineTo(rx - 74, yM); ctx.closePath(); ctx.fillStyle = 'rgba(253,252,250,.82)'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.stroke();
@@ -40,35 +41,35 @@ export function ahu(D, s, t) {
   }
   if (has) {
     D.text(`${a.recovery.label ?? ''}`, rx, yT0 - 26, { size: 12, weight: 600, align: 'center' });
-    D.text(Math.abs(a.recovery.qTot) < 30 ? 'nothing to recover' : `recovers ${kw(a.recovery.qTot)}`, rx, yT0 - 10, { size: 11.5, color: MUTED, align: 'center' });
-    if (a.recovery.condensing) { const ph = (t * 0.6) % 1; D.drop(rx - 30, yM - 6 + ph * 10, 2.6); D.text(a.recovery.frost ? 'frost' : 'condensate', rx - 86, yM - 16, { size: 10.5, color: COLD, align: 'right', halo: true }); }
-  } else D.text('no recovery', rx, yT0 - 10, { size: 11.5, color: MUTED, align: 'center' });
+    D.text(Math.abs(a.recovery.qTot) < 30 ? tr('nothing to recover') : tr('recovers {0}', kw(a.recovery.qTot)), rx, yT0 - 10, { size: 11.5, color: MUTED, align: 'center' });
+    if (a.recovery.condensing) { const ph = (t * 0.6) % 1; D.drop(rx - 30, yM - 6 + ph * 10, 2.6); D.text(a.recovery.frost ? tr('frost') : tr('condensate'), rx - 86, yM - 16, { size: 10.5, color: COLD, align: 'right', halo: true }); }
+  } else D.text(tr('no recovery'), rx, yT0 - 10, { size: 11.5, color: MUTED, align: 'center' });
   // humidifier in the extract air
   if (s.adiabatic) {
     for (let x = 548; x <= 582; x += 9) D.poly(Array.from({ length: 10 }, (_, j) => [x + (j % 2 ? 3.5 : -3.5), yT0 + 4 + j * (yM - yT0 - 8) / 9]), WATER, 1.3);
     for (let i = 0; i < 5; i++) { const ph = (t * 0.9 + rnd(i)) % 1; D.drop(550 + i * 8, yT0 - 12 + ph * 12, 1.8); }
-    D.text('humidifier', 565, yT0 - 26, { size: 12, weight: 600, align: 'center', color: '#4f6f8f' });
-    D.text(`evaporates ${fx(a.humidifier.added * s.mOA * 3600, 1)} kg/h`, 565, yT0 - 10, { size: 11.5, color: MUTED, align: 'center' });
+    D.text(tr('humidifier'), 565, yT0 - 26, { size: 12, weight: 600, align: 'center', color: '#4f6f8f' });
+    D.text(tr('evaporates {0} kg/h', fx(a.humidifier.added * s.mOA * 3600, 1)), 565, yT0 - 10, { size: 11.5, color: MUTED, align: 'center' });
   }
   // coils
   const coilAt = (x, on, col, rows) => { for (let k = 0; k < rows * 3; k++) D.line(x - rows * 7 + 3 + k * 5, yM + 5, x - rows * 7 + 3 + k * 5, yB1 - 5, '#cbc6bc', 1); for (let r = 0; r < rows; r++) D.tubes(x - (rows - 1) * 7 + r * 14, yM + 4, yB1 - 4, 4, on ? col : '#d9d5cd', 4.6, r % 2 === 1); };
   coilAt(465, !!a.cool, COLD, 3); coilAt(543, !!a.heat, HOT, 2);
-  D.text('cooling coil', 465, yB1 + 14, { size: 10.5, color: a.cool ? COLD : SOFT, align: 'center' }); D.text(a.cool ? kw(a.qCool) : 'off', 465, yB1 + 28, { size: 12, weight: 600, color: a.cool ? COLD : SOFT, align: 'center' });
-  D.text('heating coil', 543, yB1 + 42, { size: 10.5, color: a.heat ? HOT : SOFT, align: 'center' }); D.text(a.heat ? kw(a.qHeat) : 'off', 543, yB1 + 56, { size: 12, weight: 600, color: a.heat ? HOT : SOFT, align: 'center' });
+  D.text(tr('cooling coil'), 465, yB1 + 14, { size: 10.5, color: a.cool ? COLD : SOFT, align: 'center' }); D.text(a.cool ? kw(a.qCool) : tr('off'), 465, yB1 + 28, { size: 12, weight: 600, color: a.cool ? COLD : SOFT, align: 'center' });
+  D.text(tr('heating coil'), 543, yB1 + 42, { size: 10.5, color: a.heat ? HOT : SOFT, align: 'center' }); D.text(a.heat ? kw(a.qHeat) : tr('off'), 543, yB1 + 56, { size: 12, weight: 600, color: a.heat ? HOT : SOFT, align: 'center' });
   if (a.cool?.condensate > 2e-6) { const ph = (t * 0.7) % 1; D.drop(465, yB1 - 10 + ph * 8, 2.6); D.text(`${fx(a.cool.condensate * 3600, 1)} kg/h`, 465, yB1 + 42, { size: 11, color: COLD, align: 'center' }); }
   // fan
   D.circle(646, (yM + yB1) / 2, 26, { fill: PAPER, stroke: INK, lw: 1.3 });
   for (let k = 0; k < 5; k++) { const an = (D.env.still ? 0 : t * 4) + k * 1.2566; D.line(646, (yM + yB1) / 2, 646 + Math.cos(an) * 22, (yM + yB1) / 2 + Math.sin(an) * 22, INK, 2.2); }
-  D.text('fan', 646, yB1 + 14, { size: 10.5, color: SOFT, align: 'center' });
+  D.text(tr('fan'), 646, yB1 + 14, { size: 10.5, color: SOFT, align: 'center' });
   // the numbered points, the same as on the chart
   const dot = (id, x, y) => { D.circle(x, y, 9, { fill: INK }); D.text(id, x, y + 4, { size: 11, weight: 600, color: '#fff', align: 'center' }); };
   const lab = (id, st, x, y, align = 'left') => { dot(id, align === 'right' ? x : x, y); D.text(one(st), x + (align === 'right' ? -14 : 14), y + 4, { size: 11.5, align, halo: true, color: INK }); };
-  lab('O', P.O, x0 + 10, yB1 + 76); D.text('outdoor air', x0 + 24, yB1 + 92, { size: 10.5, color: MUTED });
-  lab('X', P.X, x0 + 10, yT0 - 48); D.text('exhaust', x0 + 24, yT0 - 62, { size: 10.5, color: MUTED });
-  lab('R', P.R, x1 - 10, yT0 - 48, 'right'); D.text('from the room', x1 - 24, yT0 - 62, { size: 10.5, color: MUTED, align: 'right' });
-  lab('S', P.S, x1 - 10, yB1 + 76, 'right'); D.text('supply air', x1 - 24, yB1 + 92, { size: 10.5, color: MUTED, align: 'right' });
+  lab('O', P.O, x0 + 10, yB1 + 76); D.text(tr('outdoor air'), x0 + 24, yB1 + 92, { size: 10.5, color: MUTED });
+  lab('X', P.X, x0 + 10, yT0 - 48); D.text(tr('exhaust'), x0 + 24, yT0 - 62, { size: 10.5, color: MUTED });
+  lab('R', P.R, x1 - 10, yT0 - 48, 'right'); D.text(tr('from the room'), x1 - 24, yT0 - 62, { size: 10.5, color: MUTED, align: 'right' });
+  lab('S', P.S, x1 - 10, yB1 + 76, 'right'); D.text(tr('supply air'), x1 - 24, yB1 + 92, { size: 10.5, color: MUTED, align: 'right' });
   if (has) lab('1', P['1'], 250, yB1 + 76);
-  if (s.mix) { dot('M', mixX + 34, yM + 20); D.text(`return air ${Math.round((1 - s.mix.frac) * 100)} %`, mixX, yT0 - 10, { size: 11.5, color: MUTED, align: 'center' }); }
+  if (s.mix) { dot('M', mixX + 34, yM + 20); D.text(tr('return air {0} %', Math.round((1 - s.mix.frac) * 100)), mixX, yT0 - 10, { size: 11.5, color: MUTED, align: 'center' }); }
   dot('O', x0 + 44, yM + 20); dot('X', x0 + 44, yM - 20); dot('R', x1 - 44, yM - 20); dot('S', x1 - 44, yM + 20);
   if (has) dot('1', rx + 62, yM + 22);
   if (a.cool) dot('2', 500, yM + 20); if (a.heat) dot('3', 584, yM + 20);
@@ -96,13 +97,13 @@ export function plate(D, s, t) {
     D.vap(x, y + up * (ph - 0.5) * 20, 2.6, Math.sin(ph * Math.PI));
   }
   if (r.condensing) for (let i = 1; i < n; i += 2) for (let k = 0; k < 6; k++) { const ph = (t * 0.3 + rnd(i * 5 + k)) % 1; r.frost ? D.text('✱', x0 + 16 + k * 22, y0 + (i + 1) * ch - 5, { size: 11, color: '#8fb6e0' }) : D.drop(x0 + 16 + k * 24 - ph * 10, y0 + (i + 1) * ch - 5, 1.6 + ph * 1.6); }
-  D.tag(x0 - 70, y0 - 28, O, { id: 'O' }); D.text('outdoor air', x0 - 70, y0 - 44, { size: 10.5, color: MUTED });
-  D.tag(x1 + 70, y0 - 28, r.supply, { id: '1', align: 'right' }); D.text('to the coils', x1 + 70, y0 - 44, { size: 10.5, color: MUTED, align: 'right' });
-  D.tag(x1 + 70, y1 + 26, R, { id: s.exId ?? 'R', align: 'right' }); D.text('from the room', x1 + 70, y1 + 56, { size: 10.5, color: MUTED, align: 'right' });
-  D.tag(x0 - 70, y1 + 26, r.exhaustOut, { id: 'X' }); D.text(r.frost ? 'exhaust: frost on the plates' : r.condensing ? 'exhaust: water condenses on the plates' : 'exhaust', x0 - 70, y1 + 56, { size: 10.5, color: r.condensing ? COLD : MUTED, weight: r.condensing ? 600 : 400 });
-  D.text(s.membrane ? 'membrane plates: heat and water vapour pass' : 'metal plates: heat passes, air and vapour do not', (x0 + x1) / 2, y0 - 12, { size: 12, color: INK2, align: 'center' });
+  D.tag(x0 - 70, y0 - 28, O, { id: 'O' }); D.text(tr('outdoor air'), x0 - 70, y0 - 44, { size: 10.5, color: MUTED });
+  D.tag(x1 + 70, y0 - 28, r.supply, { id: '1', align: 'right' }); D.text(tr('to the coils'), x1 + 70, y0 - 44, { size: 10.5, color: MUTED, align: 'right' });
+  D.tag(x1 + 70, y1 + 26, R, { id: s.exId ?? 'R', align: 'right' }); D.text(tr('from the room'), x1 + 70, y1 + 56, { size: 10.5, color: MUTED, align: 'right' });
+  D.tag(x0 - 70, y1 + 26, r.exhaustOut, { id: 'X' }); D.text(r.frost ? tr('exhaust: frost on the plates') : r.condensing ? tr('exhaust: water condenses on the plates') : tr('exhaust'), x0 - 70, y1 + 56, { size: 10.5, color: r.condensing ? COLD : MUTED, weight: r.condensing ? 600 : 400 });
+  D.text(s.membrane ? tr('membrane plates: heat and water vapour pass') : tr('metal plates: heat passes, air and vapour do not'), (x0 + x1) / 2, y0 - 12, { size: 12, color: INK2, align: 'center' });
   D.text(moved(r), (x0 + x1) / 2, y1 + 34, { size: 12.5, weight: 600, align: 'center' });
-  D.text('drawn as counter-flow channels; a real core crosses the two streams', (x0 + x1) / 2, y1 + 52, { size: 10.5, color: SOFT, align: 'center' });
+  D.text(tr('drawn as counter-flow channels; a real core crosses the two streams'), (x0 + x1) / 2, y1 + 52, { size: 10.5, color: SOFT, align: 'center' });
 }
 
 // ------------------------------------------------------------------ 10 · rotary wheel
@@ -124,8 +125,8 @@ export function wheel(D, s, t) {
   }
   D.circle(cx, cy, rad, { stroke: INK, lw: 1.6 }); D.circle(cx, cy, 14, { fill: PAPER, stroke: INK, lw: 1.3 });
   D.rect(cx - rad - 10, cy - 3, 2 * rad + 20, 6, { fill: INK });
-  D.text('extract air passes here', cx, cy - rad - 10, { size: 11.5, color: MUTED, align: 'center' });
-  D.text('outdoor air passes here', cx, cy + rad + 20, { size: 11.5, color: MUTED, align: 'center' });
+  D.text(tr('extract air passes here'), cx, cy - rad - 10, { size: 11.5, color: MUTED, align: 'center' });
+  D.text(tr('outdoor air passes here'), cx, cy + rad + 20, { size: 11.5, color: MUTED, align: 'center' });
   const aa = ang % 6.2832; ctx.beginPath(); ctx.arc(cx, cy, rad + 12, -0.5, -1.0, true); ctx.strokeStyle = INK2; ctx.lineWidth = 1.3; ctx.stroke(); D.arrow(cx + Math.cos(0.95) * (rad + 12), cy - Math.sin(0.95) * (rad + 12), cx + Math.cos(1.05) * (rad + 12), cy - Math.sin(1.05) * (rad + 12), INK2, 1.3, 7);
   D.text(`${fx(s.rpm, 0)} rpm`, cx + rad - 2, cy - rad + 14, { size: 11.5, color: INK2 });
 
@@ -139,7 +140,7 @@ export function wheel(D, s, t) {
   ctx.save(); ctx.beginPath(); ctx.rect(wx - 14, yT0 - 6, 28, yB1 - yT0 + 12); ctx.clip(); const off = D.env.still ? 0 : (t * s.rpm * 2.2) % 9; for (let y = yT0 - 14 + off; y < yB1 + 10; y += 9) D.line(wx - 14, y, wx + 14, y, s.sorption ? VAP : '#a29d95', 1.2); ctx.restore();
   D.tag(x0 + 4, yB1 + 26, O, { id: 'O' }); D.tag(x1 - 4, yB1 + 26, r.supply, { id: '1', align: 'right' });
   D.tag(x1 - 4, yT0 - 26, R, { id: s.exId ?? 'R', align: 'right' }); D.tag(x0 + 4, yT0 - 26, r.exhaustOut, { id: 'X' });
-  D.text(s.sorption ? 'sorption coating: carries heat and water vapour' : 'bare aluminium: carries heat', (x0 + x1) / 2, 56, { size: 12, color: INK2, align: 'center' });
+  D.text(s.sorption ? tr('sorption coating: carries heat and water vapour') : tr('bare aluminium: carries heat'), (x0 + x1) / 2, 56, { size: 12, color: INK2, align: 'center' });
   D.text(moved(r), (x0 + x1) / 2, 380, { size: 12.5, weight: 600, align: 'center' });
 }
 
@@ -156,8 +157,8 @@ export function day(D, s, t) {
       D.hatchArea([...H.map(q => [X(q.h), Y(a(q))]), ...[...H].reverse().map(q => [X(q.h), Y(b(q))])], '#a29d95', 5);
       D.area([[X(H[0].h), Y(0)], ...H.map(q => [X(q.h), Y(b(q))]), [X(H.at(-1).h), Y(0)]], 'rgba(47,111,192,.30)');
       const mid = H.reduce((m, q) => a(q) > a(m) ? q : m, H[0]), left = mid.h > 12 ? -1 : 1;
-      D.text(`coil ${fx(kwh(b), 0)} kWh`, X(mid.h) + left * 150, Y(b(mid) * 0.35), { size: 12, weight: 600, color: '#1f4f8f', align: 'center', halo: true });
-      D.text(`recovered ${fx(kwh(a) - kwh(b), 0)} kWh`, X(mid.h) + left * 150, Y((a(mid) + b(mid)) / 2) + 14, { size: 12, weight: 600, color: INK2, align: 'center', halo: true });
+      D.text(tr('coil {0} kWh', fx(kwh(b), 0)), X(mid.h) + left * 150, Y(b(mid) * 0.35), { size: 12, weight: 600, color: '#1f4f8f', align: 'center', halo: true });
+      D.text(tr('recovered {0} kWh', fx(kwh(a) - kwh(b), 0)), X(mid.h) + left * 150, Y((a(mid) + b(mid)) / 2) + 14, { size: 12, weight: 600, color: INK2, align: 'center', halo: true });
     }
     for (const q of series) D.poly(H.map(p => [X(p.h), Y(q.get(p))]), q.color, q.w ?? 1.8, q.dash);
     const cur = H[s.i]; let last = -99;
@@ -166,13 +167,13 @@ export function day(D, s, t) {
     const right = cur.h < 17;
     for (const { q, v } of labs) { let y = Y(v) + 4; if (y - last < 13) y = last + 13; last = y; D.circle(X(cur.h), Y(v), 3.2, { fill: q.color }); D.text(`${q.name} ${fx(v)} ${unit}`, X(cur.h) + (right ? 8 : -8), y, { size: 11.5, color: q.color, align: right ? 'left' : 'right', halo: true, weight: 500 }); }
   };
-  const top = [{ name: 'outdoor', get: q => q.Tout, color: HOT }, { name: 'wet bulb', get: q => q.twb, color: VAP, dash: [4, 3] }, { name: 'room', get: q => q.Troom, color: INK, w: 1.2 }];
-  panel(66, 176, 'Outdoor air through the design day, °C', top, '°C');
-  const bot = [{ name: 'no recovery', get: q => q.qNo / 1000, color: SOFT }, { name: s.label, get: q => q.q / 1000, color: INK, w: 2.2 }, { name: 'with humidified extract', get: q => q.qAd / 1000, color: COLD, dash: [5, 3] }];
+  const top = [{ name: tr('outdoor'), get: q => q.Tout, color: HOT }, { name: tr('wet bulb'), get: q => q.twb, color: VAP, dash: [4, 3] }, { name: tr('room'), get: q => q.Troom, color: INK, w: 1.2 }];
+  panel(66, 176, tr('Outdoor air through the design day, °C'), top, '°C');
+  const bot = [{ name: tr('no recovery'), get: q => q.qNo / 1000, color: SOFT }, { name: s.label, get: q => q.q / 1000, color: INK, w: 2.2 }, { name: tr('with humidified extract'), get: q => q.qAd / 1000, color: COLD, dash: [5, 3] }];
   bot.band = [q => q.qNo / 1000, q => q.q / 1000];
-  panel(226, 356, 'Cooling coil of the air handling unit, kW', bot, 'kW');
+  panel(226, 356, tr('Cooling coil of the air handling unit, kW'), bot, 'kW');
   for (let h = 0; h <= 24; h += 3) D.text(`${h}`, X(h), 372, { size: 10.5, color: SOFT, align: 'center' });
-  D.text('hour', x1 + 6, 372, { size: 10.5, color: SOFT });
+  D.text(tr('hour'), x1 + 6, 372, { size: 10.5, color: SOFT });
 }
 
 // ------------------------------------------------------------------ 12 · outdoors, the system and the room, together
@@ -193,12 +194,12 @@ export function space(D, s, t) {
   D.rect(ux0, uy0, ux1 - ux0, uy1 - uy0, { stroke: INK, lw: 1.6 });
   if (s.type !== 'none') { ctx.beginPath(); ctx.moveTo(254, uy0 + 5); ctx.lineTo(290, um); ctx.lineTo(254, uy1 - 5); ctx.lineTo(218, um); ctx.closePath(); ctx.fillStyle = 'rgba(253,252,250,.85)'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.3; ctx.stroke(); }
   D.tubes(322, um + 3, uy1 - 3, 3, a.cool ? COLD : a.heat ? HOT : '#d9d5cd', 4.4);
-  D.text('air handling unit', (ux0 + ux1) / 2, uy0 - 8, { size: 11.5, color: MUTED, align: 'center' });
+  D.text(tr('air handling unit'), (ux0 + ux1) / 2, uy0 - 8, { size: 11.5, color: MUTED, align: 'center' });
   // outdoors
-  D.text('Outdoors', dx0, 186, { size: 11.5, color: MUTED });
+  D.text(tr('Outdoors'), dx0, 186, { size: 11.5, color: MUTED });
   D.tag(dx0, 206, P.O, { id: 'O' });
   D.arrow(dx0 + 4, um + 21, dx0 + 40, um + 21, MUTED, 1.3); D.arrow(dx0 + 40, uy0 + 21, dx0 + 4, uy0 + 21, MUTED, 1.3);
-  D.tag(ex1 + 12, 128, P.S, { id: 'S' }); D.text('supply air', ex1 + 12, 110, { size: 11, color: MUTED });
+  D.tag(ex1 + 12, 128, P.S, { id: 'S' }); D.text(tr('supply air'), ex1 + 12, 110, { size: 11, color: MUTED });
   // the room: its air, the people, the fan coils
   D.rect(rx0, ry0, rx1 - rx0, ry1 - ry0, { stroke: INK, lw: 1.6 });
   D.line(sx0 + 1, ry0, sx1 - 1, ry0, '#fff', 3); D.line(ex0 + 1, ry0, ex1 - 1, ry0, '#fff', 3);
@@ -207,20 +208,20 @@ export function space(D, s, t) {
   D.rect(fx0, fy0, fx1 - fx0, fy1 - fy0, { fill: PAPER, stroke: INK, lw: 1.3, r: 3 });
   D.tubes(fx0 + 86, fy0 + 3, fy1 - 3, 2, tcol(s.waterIn), 4.6); D.tubes(fx0 + 102, fy0 + 3, fy1 - 3, 2, tcol(c.waterOut), 4.6, true);
   D.circle(fx0 + 30, (fy0 + fy1) / 2, 12, { stroke: INK, lw: 1.2 }); for (let k = 0; k < 3; k++) { const an = (D.env.still ? 0 : t * 3) + k * 2.094; D.line(fx0 + 30, (fy0 + fy1) / 2, fx0 + 30 + Math.cos(an) * 10, (fy0 + fy1) / 2 + Math.sin(an) * 10, INK, 2); }
-  D.text('fan coils', fx0, fy1 + 13, { size: 11, color: MUTED });
+  D.text(tr('fan coils'), fx0, fy1 + 13, { size: 11, color: MUTED });
   const kgh = c.condensate * 3600; if (kgh > 0.005) { const ph = (t * clamp(0.2 + kgh * 0.1, 0.2, 1)) % 1; D.drop(fx0 + 94, fy1 + 6 + ph * 20, 2.4); D.text(`${fx(kgh, 1)} kg/h`, fx0 + 104, fy1 + 28, { size: 11.5, weight: 600, color: COLD }); }
   const np = clamp(Math.round(s.people / 8), 1, 7);
   for (let i = 0; i < np; i++) { const x = 432 + i * 30, ph = (t * 0.4 + rnd(i)) % 1; figure(D, x, ry1 - 2, 0.8); D.vap(x + 8, ry1 - 48 - ph * 34, 2.4, 1 - ph); }
-  D.text(`${s.people} people`, 422, ry1 + 15, { size: 11, color: MUTED });
-  D.text(`Room  ${fx(room.T)} °C · ${Math.round(room.rh * 100)} %`, 604, 262, { size: 15, weight: 600, align: 'center', halo: true });
-  D.text(`${fx(room.w * 1000)} g/kg · vote ${s.pm.pmv > 0 ? '+' : ''}${fx(s.pm.pmv, 1)} · ${fx(s.pm.ppd, 0)} % dissatisfied`, 604, 282, { size: 12, color: INK2, align: 'center', halo: true });
-  if (!f.met) D.text('fan coils at full flow: the room overheats', 604, 302, { size: 12, weight: 600, color: HOT, align: 'center', halo: true });
+  D.text(tr('{0} people', s.people), 422, ry1 + 15, { size: 11, color: MUTED });
+  D.text(`${tr('Room')}  ${fx(room.T)} °C · ${Math.round(room.rh * 100)} %`, 604, 262, { size: 15, weight: 600, align: 'center', halo: true });
+  D.text(tr('{0} g/kg · vote {1} · {2} % dissatisfied', fx(room.w * 1000), (s.pm.pmv > 0 ? '+' : '') + fx(s.pm.pmv, 1), fx(s.pm.ppd, 0)), 604, 282, { size: 12, color: INK2, align: 'center', halo: true });
+  if (!f.met) D.text(tr('fan coils at full flow: the room overheats'), 604, 302, { size: 12, weight: 600, color: HOT, align: 'center', halo: true });
   // chilled water: one plant feeds the coil of the unit and the fan coils
   const px0 = dx0, px1 = 236, py0 = 268, py1 = 338, qA = a.qCool ?? 0, qF = c.qTot;
   D.rect(px0, py0, px1 - px0, py1 - py0, { fill: PAPER, stroke: INK, lw: 1.3, r: 4 });
-  D.text('Chilled water plant', px0 + 12, py0 + 22, { size: 11.5, color: MUTED });
+  D.text(tr('Chilled water plant'), px0 + 12, py0 + 22, { size: 11.5, color: MUTED });
   D.text(`${fx((qA + qF) / 1000)} kW`, px0 + 12, py0 + 50, { size: 20, weight: 600, color: COLD });
   D.poly([[px1, py0 + 16], [322, py0 + 16], [322, uy1 + 2]], qA > 30 ? COLD : '#c9c4ba', 2.2); D.poly([[px1, py1 - 14], [300, py1 - 14], [300, 368], [822, 368], [822, fy0 + 18], [fx1, fy0 + 18]], COLD, 2.2);
-  D.text(qA > 30 ? `unit coil ${fx(qA / 1000)} kW` : a.qHeat > 30 ? `unit heats ${fx(a.qHeat / 1000)} kW` : 'unit coil off', 330, py0 + 4, { size: 11.5, weight: 600, color: qA > 30 ? COLD : MUTED, halo: true });
-  D.text(`fan coils ${fx(qF / 1000)} kW`, 560, 384, { size: 11.5, weight: 600, color: COLD, align: 'center', halo: true });
+  D.text(qA > 30 ? tr('unit coil {0} kW', fx(qA / 1000)) : a.qHeat > 30 ? tr('unit heats {0} kW', fx(a.qHeat / 1000)) : tr('unit coil off'), 330, py0 + 4, { size: 11.5, weight: 600, color: qA > 30 ? COLD : MUTED, halo: true });
+  D.text(tr('fan coils {0} kW', fx(qF / 1000)), 560, 384, { size: 11.5, weight: 600, color: COLD, align: 'center', halo: true });
 }

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 globalThis.window = {};
-new Function('window', readFileSync(new URL('../../data.js', import.meta.url), 'utf8'))(globalThis.window);
+new Function('window', readFileSync(new URL('../../loads/data.js', import.meta.url), 'utf8'))(globalThis.window);
 const { CHAPTERS, CONTROLS, defaults } = await import('../chapters.js');
 
 const finite = (o, path = '') => {

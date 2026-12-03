@@ -3,6 +3,8 @@ import { C, el, text, box, line, path, circle, drop, heat, fan, stream, person, 
 import { st, fx, g_kg, kJ, wSat, rhFromW, h, tdp, twb } from '../lib/pchart.js';
 import { CP_AIR, H_FG0 } from '../../systems/psychro.js';
 import { adiabatic } from '../../systems/models.js';
+import { tr, LANG } from '../lib/i18n.js';
+const OUT = LANG === 'en' ? 'out' : 'out (cooler)';   // its own key: 'out' alone is the outdoor subscript of the formulas
 
 const CB = { x: 30, y: 250, w: 500, h: 310 };             // chart under a drawing, panel on its right
 const CP = { x: 30, y: 24, w: 500, h: 520 };              // chart with a panel on its right
@@ -42,7 +44,7 @@ const N = {
   eer: fx(EER, 1), hr: fx(2 * EER + 1, 0), dhwW: fx(COP_DHW_W, 1), floorW: fx(COP_FLOOR, 1),
 };
 const citeF = 'ASHRAE Fundamentals 2013, ch. 1 · ASHRAE HVAC Systems & Equipment 2024, ch. 41 Evaporative air-cooling equipment';
-const card = (step, cls, title, body) => `<div class="card ${cls}" data-step="${step}"><h4>${title}</h4>${body}</div>`;
+const card = (step, cls, title, body) => `<div class="card ${cls}" data-step="${step}"><h4>${title}</h4>${tr(body)}</div>`;
 
 export default {
   n: 7, name: 'Don’t get fooled', kicker: 'Practical knowledge · Don’t get fooled',
@@ -106,14 +108,14 @@ export default {
         c.point(F.at(0), BR, 'Barcelona', { color: C.cold, place: 'r', size: 18 });
         c.move(F.at(1), ZR, ZO, { color: C.sens, w: 4 });
         c.point(F.at(1), ZO, `${N.zo} °C`, { color: C.sens, place: 'ul', size: 17 });
-        F.states(1, PX, 24, [['ZGZ', ZR, C.sens], ['out', ZO, C.sens]], PW);
+        F.states(1, PX, 24, [['ZGZ', ZR, C.sens], [OUT, ZO, C.sens]], PW);
         c.move(F.at(2), BR, BO, { color: C.cold, w: 4 });
         c.point(F.at(2), BO, `${N.bo} °C`, { color: C.cold, place: 'ul', size: 17 });
-        F.states(2, PX, 160, [['BCN', BR, C.cold], ['out', BO, C.cold]], PW);
+        F.states(2, PX, 160, [['BCN', BR, C.cold], [OUT, BO, C.cold]], PW);
         const g3 = F.at(3);
         path(g3, `M${c.X(10)},${c.Y(0.012)} H${c.X(36)}`, { color: C.ink2, w: 2.2, dash: '10 6' });
         text(g3, c.X(35.5), c.Y(0.012) - 10, '12 g/kg · ASHRAE 55 limit', { size: 16, color: C.ink2, anchor: 'end' });
-        F.html(4, PX, 320, PW, 230, `<div class="note-box"><b>Evaporative cooling is a dry-climate tool.</b><br>Big evaporative coolers blowing <b>outdoor air through</b> a warehouse in Zaragoza: yes.<br>A desk box in a closed bedroom in Barcelona: no. Buy a fan.</div>`);
+        F.html(4, PX, 320, PW, 230, tr(`<div class="note-box"><b>Evaporative cooling is a dry-climate tool.</b><br>Big evaporative coolers blowing <b>outdoor air through</b> a warehouse in Zaragoza: yes.<br>A desk box in a closed bedroom in Barcelona: no. Buy a fan.</div>`));
       },
       steps: [
         { say: 'Two bedrooms at **30 °C** on a summer afternoon. Same temperature, very different water: Zaragoza about 9 g/kg, Barcelona about 17 g/kg.', tag: 'same 30 °C, different water' },
@@ -267,7 +269,7 @@ export default {
         path(g2, 'M560,10 V56', { color: C.hot, w: 2.5, arrow: true }); path(g2, 'M600,10 V56', { color: C.hot, w: 2.5, arrow: true });
         text(g2, 8, 372, 'gaps,\ndoors', { size: 16, color: C.hot });
         text(g2, 620, 30, `outdoor air ${BCN.T} °C, ${g_kg(BCN)} g/kg`, { size: 16, color: C.hot });
-        F.html(3, 100, 90, 330, 170, `<div class="note-box">label <b>${fx(LABEL / 1000, 1)} kW</b><br>− infiltration, sensible <b>${N.pS} kW</b><br>− infiltration, latent <b>${N.pL} kW</b><br>= left for the room <b>≈ ${N.pNet} kW</b></div>`);
+        F.html(3, 100, 90, 330, 170, tr(`<div class="note-box">label <b>${fx(LABEL / 1000, 1)} kW</b><br>− infiltration, sensible <b>${N.pS} kW</b><br>− infiltration, latent <b>${N.pL} kW</b><br>= left for the room <b>≈ ${N.pNet} kW</b></div>`));
       },
       steps: [
         { say: 'The other “solution” handed out: a portable air conditioner with one hose to the window.', tag: 'one hose to the window' },

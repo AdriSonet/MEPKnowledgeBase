@@ -6,6 +6,7 @@ import { helpers, VW, VH, fx } from './draw.js';
 import * as A from './scenes.js';
 import * as B from './scenes2.js';
 import { h, CP_AIR, CP_VAP } from './psychro.js';
+import { tr, tk, LANG, LANGS, setLang } from './i18n.js';
 
 const $ = id => document.getElementById(id);
 const SCENES = { ...A, ...B };
@@ -14,24 +15,37 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 const steps = [];
 let active = -1, R = null, dirty = true;
 
+// ---------------------------------------------------------------- language: the static text of the page, and the picker
+document.title = tr(document.title);
+for (const el of document.querySelectorAll('[data-i18n]')) el.innerHTML = tr(el.innerHTML.trim());
+for (const el of document.querySelectorAll('[aria-label]')) el.setAttribute('aria-label', tr(el.getAttribute('aria-label')));
+$('langs').innerHTML = LANGS.map(l => `<a href="?lang=${l}" data-lang="${l}" lang="${l}"${l === LANG ? ' class="on" aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('');
+$('langs').addEventListener('click', e => {
+  const a = e.target.closest('a[data-lang]'); if (!a) return; e.preventDefault(); if (a.dataset.lang === LANG) return;
+  try { if (active >= 0 && scrollY > $('scrolly').offsetTop - innerHeight / 2) sessionStorage.setItem('sys.step', active); } catch {}   // come back to the step being read
+  setLang(a.dataset.lang);
+});
+
 // ---------------------------------------------------------------- build the text column
 const fmtCtl = (key, v) => { const c = CONTROLS[key]; return `${fx(+v, c.d ?? 0)}${c.unit ? ' ' + c.unit : ''}`; };
 function controlHtml(key) {
   const c = CONTROLS[key];
-  if (c.seg) return `<div class="ctl" data-ctl="${key}"><label><span>${c.label}</span></label><div class="seg${c.wrap ? ' wrap' : ''}" data-key="${key}">${c.seg.map(([v, n]) => `<button type="button" data-v="${v}">${n}</button>`).join('')}</div></div>`;
-  return `<div class="ctl" data-ctl="${key}"><label><span>${c.label}</span><output></output></label><input type="range" data-key="${key}" min="${c.min}" max="${c.max}" step="${c.step}" aria-label="${c.label}"></div>`;
+  if (c.seg) return `<div class="ctl" data-ctl="${key}"><label><span>${tr(c.label)}</span></label><div class="seg${c.wrap ? ' wrap' : ''}" data-key="${key}">${c.seg.map(([v, n]) => `<button type="button" data-v="${v}">${tr(n)}</button>`).join('')}</div></div>`;
+  return `<div class="ctl" data-ctl="${key}"><label><span>${tr(c.label)}</span><output></output></label><input type="range" data-key="${key}" min="${c.min}" max="${c.max}" step="${c.step}" aria-label="${tr(c.label)}"></div>`;
 }
 {
   const col = $('steps'), dots = $('dots'), toc = $('toc');
-  CHAPTERS.forEach((ch, ci) => {
-    col.insertAdjacentHTML('beforeend', `<header class="chapter-head" id="ch-${ch.id}"><div class="n">Chapter ${ci}</div><h2>${ch.title}</h2><p>${ch.intro}</p></header>`);
-    dots.insertAdjacentHTML('beforeend', `<a href="#ch-${ch.id}" title="${ci} · ${ch.title}" aria-label="Chapter ${ci}: ${ch.title}"><i></i></a>`);
+  CHAPTERS.forEach((ch0, ci) => {
+    const ch = { ...ch0, title: tk(`${ch0.id}.title`, ch0.title), intro: tk(`${ch0.id}.intro`, ch0.intro) };     // the prose is keyed by chapter id and step number
+    col.insertAdjacentHTML('beforeend', `<header class="chapter-head" id="ch-${ch.id}"><div class="n">${tr('Chapter {0}', ci)}</div><h2>${ch.title}</h2><p>${ch.intro}</p></header>`);
+    dots.insertAdjacentHTML('beforeend', `<a href="#ch-${ch.id}" title="${ci} · ${ch.title}" aria-label="${tr('Chapter {0}: {1}', ci, ch.title)}"><i></i></a>`);
     toc.insertAdjacentHTML('beforeend', `<li><a href="#ch-${ch.id}">${ch.title}</a></li>`);
-    ch.steps.forEach(st => {
-      const el = document.createElement('section'); el.className = 'step';
+    ch.steps.forEach((st0, si) => {
+      const k = `${ch.id}.${si}`, st = { ...st0, title: tk(k + '.title', st0.title), say: tk(k + '.say', st0.say), body: st0.body && tk(k + '.body', st0.body) };
+      const el = document.createElement('section'); el.className = 'step'; el.id = `st-${ch.id}-${si}`;
       el.innerHTML = `<h3>${st.title}</h3><p class="say">${st.say}</p>${st.body ?? ''}<div class="facts"></div><div class="loads"></div><div class="tbl"></div><div class="warn" role="status"></div>
-        ${st.controls?.length ? `<div class="ctls">${st.controls.map(controlHtml).join('')}<button type="button" class="reset">Reset to the lounge's conditions</button></div>` : ''}
-        <details class="more"><summary>method &amp; checks</summary><div class="mb"></div></details>`;
+        ${st.controls?.length ? `<div class="ctls">${st.controls.map(controlHtml).join('')}<button type="button" class="reset">${tr("Reset to the lounge's conditions")}</button></div>` : ''}
+        <details class="more"><summary>${tr('method &amp; checks')}</summary><div class="mb"></div></details>`;
       col.appendChild(el); steps.push({ ...st, el, ci, ch });
     });
   });
@@ -80,7 +94,7 @@ import { wSat as wSatAt } from './psychro.js';
 const kw = (v, d) => fx(Math.abs(v) / 1000, d ?? (Math.abs(v) < 9950 ? 2 : 1));
 const signed = (v, d) => (Math.abs(v) < 5 ? '' : v > 0 ? '+' : '−') + kw(v, d);
 function balance(b) {
-  const box = $('balance'); box.dataset.empty = b ? 0 : 1; if (!b) { $('balTitle').textContent = 'Energy balance'; $('balSub').textContent = 'appears when a process changes the air'; return; }
+  const box = $('balance'); box.dataset.empty = b ? 0 : 1; if (!b) { $('balTitle').textContent = tr('Energy balance'); $('balSub').textContent = tr('appears when a process changes the air'); return; }
   // from the air's point of view: negative is heat leaving the air
   let dS, dL, perKg = null, dw = null, kgh;
   if (b.q) { dS = b.q.s; dL = b.q.l; kgh = b.kgh ?? 0; }
@@ -90,9 +104,9 @@ function balance(b) {
   $('bT').innerHTML = `${signed(dT)} <small>kW</small>`; $('bS').innerHTML = `${signed(dS)} <small>kW</small>`; $('bL').innerHTML = `${signed(dL)} <small>kW</small>`;
   const [iS, iL] = $('bStack').children; iS.style.width = aS / sum * 100 + '%'; iL.style.width = aL / sum * 100 + '%';
   iS.className = 's' + (!same && dS * dT < 0 ? ' neg' : ''); iL.className = 'l' + (!same && dL * dT < 0 ? ' neg' : '');
-  $('bShare').textContent = aS + aL < 10 ? 'no change' : same ? `${Math.round(aS / sum * 100)} % sensible · ${Math.round(aL / sum * 100)} % latent` : 'sensible and latent pull in opposite directions';
+  $('bShare').textContent = aS + aL < 10 ? tr('no change') : same ? tr('{0} % sensible · {1} % latent', Math.round(aS / sum * 100), Math.round(aL / sum * 100)) : tr('sensible and latent pull in opposite directions');
   $('bH').innerHTML = perKg == null ? '—' : `${perKg > 50 ? '+' : perKg < -50 ? '−' : ''}${fx(Math.abs(perKg) / 1000, 1)} <small>kJ/kg</small>`;
-  $('bW').innerHTML = dw == null ? `${fx(Math.abs(kgh), Math.abs(kgh) < 10 ? 2 : 1)} <small>kg/h condensed</small>`
+  $('bW').innerHTML = dw == null ? `${fx(Math.abs(kgh), Math.abs(kgh) < 10 ? 2 : 1)} <small>${tr('kg/h condensed')}</small>`
     : `${Math.abs(dw) < 5e-6 ? '' : dw > 0 ? '+' : '−'}${fx(Math.abs(dw) * 1000, 2)} <small>g/kg · ${fx(Math.abs(kgh), Math.abs(kgh) < 10 ? 2 : 1)} kg/h</small>`;
 }
 // rows of loads in the step card: sensible + latent = total, on one common scale
@@ -100,7 +114,7 @@ function loadsHtml(rows) {
   if (!rows?.length) return '';
   const max = Math.max(...rows.map(r => Math.abs(r.s) + Math.abs(r.l)), 1);
   const num = v => (v < -5 ? '−' : '') + fx(Math.abs(v) / 1000, 1);
-  return `<div class="lh"><b>Loads, kW</b><span><i class="sw s"></i>sensible + <i class="sw l"></i>latent = total</span></div>` + rows.map(r => {
+  return `<div class="lh"><b>${tr('Loads, kW')}</b><span><i class="sw s"></i>${tr('sensible')} + <i class="sw l"></i>${tr('latent')} = ${tr('total')}</span></div>` + rows.map(r => {
     const t = r.s + r.l;
     return `<div class="lr${r.strong ? ' strong' : ''}${r.total ? ' total' : ''}"><span>${r.label}</span><span class="lb"><i class="s${r.s < 0 ? ' neg' : ''}" style="width:${Math.abs(r.s) / max * 100}%"></i><i class="l${r.l < 0 ? ' neg' : ''}" style="width:${Math.abs(r.l) / max * 100}%"></i></span><span class="lv"><small>${num(r.s)} + ${num(r.l)} = </small><b>${num(t)}</b></span></div>`;
   }).join('');
@@ -112,7 +126,7 @@ function update() {
   try { R = st.compute(S); } catch (e) { console.error('step', st.title, e); return; }
   drawScene.err = false;
   chart.set(R.chart, active); balance(R.balance);
-  $('sceneCap').textContent = R.cap ?? ''; $('sceneNote').textContent = 'calculated on this page, simplified model';
+  $('sceneCap').textContent = R.cap ?? ''; $('sceneNote').textContent = tr('calculated on this page, simplified model');
   canvas.setAttribute('aria-label', `${R.cap ?? st.title}. ${(R.facts ?? []).map(f => `${f[2]}: ${f[0]} ${f[1]}`).join('; ')}`);
   st.el.querySelector('.facts').innerHTML = (R.facts ?? []).map(([v, u, k, cls]) => `<div class="fact ${cls ?? ''}"><div class="v num">${v}${u ? ` <small>${u}</small>` : ''}</div><div class="k">${k}</div></div>`).join('');
   st.el.querySelector('.loads').innerHTML = loadsHtml(R.loads);
@@ -153,3 +167,13 @@ function frame(now) {
 syncControls(); resize(); pick(); requestAnimationFrame(frame);
 document.fonts?.ready.then(() => { dirty = true; });
 window.__systems = { S, steps, activate, get R() { return R; } };
+
+// ---------------------------------------------------------------- a link to a chapter (#ch-wet) or to a step (#st-wet-1): the text is built here, so go there now
+try { const el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) { el.scrollIntoView({ behavior: 'instant', block: 'start' }); pick(); } } catch {}
+// after a change of language, back to the step that was being read
+try { const i = sessionStorage.getItem('sys.step'); sessionStorage.removeItem('sys.step'); if (i != null && steps[+i]) { steps[+i].el.scrollIntoView({ behavior: 'instant', block: 'center' }); pick(); } } catch {}
+// ?i18ncheck: walk every step once, then list the English strings that were asked for and have no translation
+if (new URLSearchParams(location.search).has('i18ncheck')) setTimeout(() => {
+  const was = active; steps.forEach((s, i) => { activate(i); drawScene(1); }); activate(was); pick();
+  const pre = document.createElement('pre'); pre.id = 'i18n-missing'; pre.textContent = JSON.stringify([...window.__i18n.missing], null, 1); document.body.appendChild(pre);
+}, 1200);

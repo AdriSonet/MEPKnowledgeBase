@@ -183,3 +183,6 @@ html, body { background: var(--paper); }
 .reveal .langs { margin-top: 18px; display: flex; gap: 10px; }
 .reveal .langs a { color: #fff; border: 1.5px solid rgba(255,255,255,.6); border-radius: 8px; padding: 4px 12px; font-weight: 700; font-size: 18px; text-decoration: none; }
 .reveal .langs a.on { background: #fff; color: var(--upc); }
+
+.reveal .langs a.home { border-color: transparent; font-weight: 400; margin-left: 14px; opacity: .85; }
+.reveal .langs a.home:hover { text-decoration: underline; opacity: 1; }

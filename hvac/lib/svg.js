@@ -1,5 +1,6 @@
 // Small SVG toolkit for the class slides: elements, coloured arrows, rich text and boxes.
 // Units are the slide's own pixels (the figure viewBox is 900 × 620 in split slides).
+import { tr } from './i18n.js';
 
 export const NS = 'http://www.w3.org/2000/svg';
 export const C = {
@@ -48,7 +49,7 @@ export const poly = (p, pts, o) => path(p, 'M' + pts.map(q => q.join(',')).join(
 export function text(p, x, y, str, { size = 20, color = C.ink, weight = 400, anchor = 'start', lh = 1.25, italic = false, mono = false, base } = {}) {
   const t = el(p, 'text', { x, y, 'font-size': size, fill: color, 'font-weight': weight, 'text-anchor': anchor, 'font-style': italic ? 'italic' : null, 'dominant-baseline': base,
     'font-family': mono ? '"Helvetica Neue", Helvetica, Arial, sans-serif' : null });
-  String(str).split('\n').forEach((ln, i) => {
+  tr(String(str)).split('\n').forEach((ln, i) => {
     const row = el(t, 'tspan', { x, dy: i ? size * lh : 0 });
     // _muted_ only when the underscores stand at word edges, so labels like T_M stay as written
     ln.split(/(\*\*[^*]+\*\*|(?<![\w])_[^_\s][^_]*_(?![\w]))/).filter(Boolean).forEach(seg => {

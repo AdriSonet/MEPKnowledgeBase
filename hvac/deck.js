@@ -10,6 +10,7 @@
 
 import { el, C } from './lib/svg.js';
 import { pchart, rhFromW, h as enth } from './lib/pchart.js';
+import { tr, trTex, LANG, LANGS, setLang } from './lib/i18n.js';
 import S0 from './sections/s0-intro.js';
 import S1 from './sections/s1-air.js';
 import S2 from './sections/s2-moves.js';
@@ -22,21 +23,39 @@ import S7 from './sections/s7-fooled.js';
 // ?deck=fooled opens the short "Don't get fooled" deck on its own
 const DECK = new URLSearchParams(location.search).get('deck');
 const SECTIONS = DECK === 'fooled' ? [{ ...S7, n: 0 }] : [S0, S1, S2, S3, S4, S5, S6];
-if (DECK === 'fooled') document.title = 'Don’t get fooled · Airport Building Systems';
+document.title = tr(DECK === 'fooled' ? 'Don’t get fooled · Airport Building Systems' : document.title);
+const FOOT = tr('Airport Building Systems · HVAC');
 const FIG = { split: [900, 640], wide: [1500, 560] };
 const esc = s => String(s).replace(/&(?![a-z#0-9]+;)/gi, '&amp;');
 // a bad formula must show as red source text, never break the slide
 if (window.katex) { const render = katex.renderToString; katex.renderToString = (s, o = {}) => render(s, { throwOnError: false, ...o }); }
 // output 'mathml' for the speaker notes: their window has no KaTeX stylesheet, so the HTML copy would show twice
-const tex = (src, display = false, output = 'htmlAndMathml') => window.katex ? katex.renderToString(src, { displayMode: display, throwOnError: false, output }) : src;
+const tex = (src, display = false, output = 'htmlAndMathml') => window.katex ? katex.renderToString(LANG === 'en' ? src : trTex(src).replace(/(\d),(\d)/g, '$1{,}$2'), { displayMode: display, throwOnError: false, output }) : src;
 // **bold**, _italic_, $inline maths$ and $$display maths$$ (LaTeX, rendered with KaTeX)
-const md = (s, out) => String(s).split(/(\$\$[^$]+\$\$|\$[^$]+\$)/).map(seg =>
+const md = (s, out, raw) => String(raw ? s : tr(s)).split(/(\$\$[^$]+\$\$|\$[^$]+\$)/).map(seg =>
   seg.startsWith('$$') ? tex(seg.slice(2, -2), true, out)
   : seg.length > 2 && seg.startsWith('$') && seg.endsWith('$') ? tex(seg.slice(1, -1), false, out)
   : esc(seg).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|\W)_([^_]+)_(?=\W|$)/g, '$1<i>$2</i>')).join('');
 const fmt = (v, d = 1) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d).replace('-', '−');
+// free HTML of text slides: every cell, paragraph or label is looked up whole (with its <b>, <sub>…)
+function trHtml(h) {
+  if (LANG === 'en') return h;
+  const sel = 'td, th, p, li, h3, h4, button, label, figcaption, span.muted, .chk > span, .row > span';
+  const d = document.createElement('div'); d.innerHTML = h;
+  d.querySelectorAll(sel).forEach(n => {
+    if (n.querySelector(sel)) return;
+    const k = n.innerHTML.trim();
+    if (k) { const t = tr(k); if (t !== k) n.innerHTML = t; }
+  });
+  if (!d.children.length && h.trim()) return tr(h.trim());   // plain text with no elements (the cover line)
+  return d.innerHTML;
+}
+// language picker (cover) and key L to cycle
+const langPicker = () => `<div class="langs">${LANGS.map(l => `<a href="?lang=${l}" class="${l === LANG ? 'on' : ''}" data-lang="${l}">${l.toUpperCase()}</a>`).join('')}<a class="home" href="../">MEP Knowledge Base</a></div>`;
+document.addEventListener('click', e => { const a = e.target.closest('.langs a[data-lang]'); if (a) { e.preventDefault(); setLang(a.dataset.lang); } });
+document.addEventListener('keydown', e => { if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) setLang(LANGS[(LANGS.indexOf(LANG) + 1) % LANGS.length]); });
 const stepOf = s => typeof s === 'string' ? { say: s } : s;
-const tagOf = s => s.tag ?? s.say.replace(/\*\*/g, '').split(/[.:;,]/)[0].split(' ').slice(0, 7).join(' ');
+const tagOf = s => s.tag != null ? tr(s.tag) : tr(s.say).replace(/\*\*/g, '').split(/[.:;,]/)[0].split(' ').slice(0, 7).join(' ');
 
 function fragment(node, i, extra) {
   if (i < 1) return;
@@ -66,13 +85,13 @@ function makeFig(holder, layout, spec) {
     },
     // a LaTeX formula with its "where" list: where = [['\\dot m', 'mass flow of dry air, kg/s'], ...]
     formula(i, x, y, w, latex, where = [], hh = 420) {
-      const list = where.length ? `<div class="where"><em>where</em>${where.map(([sym, txt]) => `<div>${tex(sym)}<span>${md(txt)}</span></div>`).join('')}</div>` : '';
+      const list = where.length ? `<div class="where"><em>${tr('where')}</em>${where.map(([sym, txt]) => `<div>${tex(sym)}<span>${md(txt)}</span></div>`).join('')}</div>` : '';
       return F.html(i, x, y, w, hh, `<div class="eq">${tex(latex, true)}</div>${list}`, 'fo-formula');
     },
     // the table of states on a chart: rows = [[name, { T, w }, colour?], ...]
     states(i, x, y, rows, w = 440) {
-      const body = rows.map(([n, s, col]) => `<tr><td style="color:${col || C.ink}"><b>${md(n)}</b></td><td>${fmt(s.T)}</td><td>${Math.round(rhFromW(s.T, s.w) * 100)}</td><td>${fmt(s.w * 1000)}</td><td>${fmt(enth(s.T, s.w) / 1000)}</td></tr>`).join('');
-      return F.html(i, x, y, w, 50 + rows.length * 32, `<table><tr><th></th><th>T °C</th><th>RH %</th><th>w g/kg</th><th>h kJ/kg</th></tr>${body}</table>`, 'fo-states');
+      const body = rows.map(([n, s, col]) => `<tr><td style="color:${col || C.ink}"><b>${md(n)}</b></td><td>${tr(fmt(s.T))}</td><td>${Math.round(rhFromW(s.T, s.w) * 100)}</td><td>${tr(fmt(s.w * 1000))}</td><td>${tr(fmt(enth(s.T, s.w) / 1000))}</td></tr>`).join('');
+      return F.html(i, x, y, w, 50 + rows.length * 32, `<table><tr><th></th><th>T °C</th><th>${tr('RH %')}</th><th>w g/kg</th><th>h kJ/kg</th></tr>${body}</table>`, 'fo-states');
     },
   };
   spec.fig(F);
@@ -85,7 +104,7 @@ function sayList(holder, steps, layout) {
   steps.map(stepOf).forEach((s, i) => {
     const p = document.createElement('p');
     p.className = 'say s' + i;
-    p.innerHTML = `<span class="full">${md(s.say)}</span><span class="tag">${md(tagOf(s))}</span>`;
+    p.innerHTML = `<span class="full">${md(s.say)}</span><span class="tag">${md(tagOf(s), undefined, true)}</span>`;
     fragment(p, i);
     box.appendChild(p);
   });
@@ -107,24 +126,24 @@ function build(spec, sec) {
   const head = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; s.appendChild(d); return d; };
 
   if (layout === 'title') {
-    head('t-kicker', md(spec.kicker ?? 'Airport Building Systems · HVAC'));
+    head('t-kicker', spec.kicker ? md(spec.kicker) : esc(FOOT));
     head('t-title', md(spec.title));
     if (spec.sub) head('t-sub', md(spec.sub));
-    if (spec.html) head('t-html', spec.html);
+    head('t-html', trHtml(spec.html ?? '') + langPicker());
   } else if (layout === 'section') {
     head('sec-n', String(sec.n));
     head('sec-title', md(spec.title));
     if (spec.sub) head('sec-sub', md(spec.sub));
   } else {
-    head('kicker', md(spec.kicker ?? sec.kicker ?? `${sec.n} · ${sec.name}`));
+    head('kicker', spec.kicker ?? sec.kicker ? md(spec.kicker ?? sec.kicker) : `${sec.n} · ${esc(tr(sec.name))}`);
     head('title', md(spec.title));
     if (spec.fig) makeFig(head('fig', ''), layout, spec);
-    if (spec.html) head('body', spec.html).querySelectorAll('[data-step]').forEach(n => fragment(n, +n.dataset.step, n.dataset.cls));
+    if (spec.html) head('body', trHtml(spec.html)).querySelectorAll('[data-step]').forEach(n => fragment(n, +n.dataset.step, n.dataset.cls));
     if (spec.steps?.length) sayList(s, spec.steps, layout);
-    head('foot', `<span>Airport Building Systems · HVAC</span><span>${md(spec.cite ?? '')}</span>`);
+    head('foot', `<span>${esc(FOOT)}</span><span>${md(spec.cite ?? '')}</span>`);
   }
-  const notes = [spec.notes, ...(spec.steps ?? []).map(stepOf).map((x, i) => `${i}. ${x.say}`)].filter(Boolean);
-  if (notes.length) { const a = document.createElement('aside'); a.className = 'notes'; a.innerHTML = notes.map(n => `<p>${md(n, 'mathml')}</p>`).join(''); s.appendChild(a); }
+  const notes = [spec.notes && md(spec.notes, 'mathml'), ...(spec.steps ?? []).map(stepOf).map((x, i) => `${i}. ${md(x.say, 'mathml')}`)].filter(Boolean);
+  if (notes.length) { const a = document.createElement('aside'); a.className = 'notes'; a.innerHTML = notes.map(n => `<p>${n}</p>`).join(''); s.appendChild(a); }
   return s;
 }
 
@@ -135,7 +154,7 @@ for (const sec of SECTIONS) {
   for (const spec of sec.slides) {
     let node;
     try { node = build(spec, sec); }
-    catch (e) { console.error('slide failed:', spec.title, e); node = build({ title: spec.title, html: `<p class="err">This slide failed to draw: ${e.message}</p>` }, sec); }
+    catch (e) { console.error('slide failed:', spec.title, e); node = build({ title: spec.title, html: `<p class="err">${tr('This slide failed to draw:')} ${e.message}</p>` }, sec); }
     root.appendChild(node);
     if (spec.live) lives.push([spec, node]);
   }
@@ -148,4 +167,6 @@ Reveal.initialize({
 }).then(() => {
   for (const [spec, node] of lives) { try { spec.live(node); } catch (e) { console.error('live slide failed:', spec.title, e); } }
   document.documentElement.dataset.ready = '1';
+  // ?i18ncheck lists the texts with no translation at the end of the page (for headless checks)
+  if (location.search.includes('i18ncheck')) { const p = document.createElement('pre'); p.id = 'i18n-missing'; p.textContent = JSON.stringify([...window.__i18n.missing], null, 1); document.body.appendChild(p); }
 });

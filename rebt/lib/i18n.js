@@ -5,8 +5,10 @@ import STR from '../i18n/strings.js';
 
 export const LANGS = ['es', 'ca', 'en'];
 const q = new URLSearchParams(location.search).get('lang');
-export const LANG = LANGS.includes(q) ? q : (LANGS.includes(localStorage.getItem('rebt-lang')) ? localStorage.getItem('rebt-lang') : 'es');
-localStorage.setItem('rebt-lang', LANG);
+const saved = localStorage.getItem('mep-lang');
+const nav = (navigator.language || 'es').slice(0, 2).toLowerCase();
+export const LANG = LANGS.includes(q) ? q : LANGS.includes(saved) ? saved : LANGS.includes(nav) ? nav : 'es';
+if (LANGS.includes(q)) localStorage.setItem('mep-lang', LANG);
 document.documentElement.lang = LANG;
 
 const col = { ca: 1, en: 2 }[LANG];
@@ -39,6 +41,6 @@ export function trTex(src) {
 
 // cambia de idioma recargando la página en la misma diapositiva
 export function setLang(l) {
-  localStorage.setItem('rebt-lang', l);
+  localStorage.setItem('mep-lang', l);
   const u = new URL(location.href); u.searchParams.set('lang', l); location.href = u.toString();
 }

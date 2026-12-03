@@ -5,6 +5,8 @@ import { C, el, text, box, line, path, circle, drop, fan, coil as coilIcon } fro
 import { pchart, st, fx, g_kg, kJ, wSat, wFromRh, rhFromW, h, tdp, twb, vol } from '../lib/pchart.js';
 import { coilToSupply, recovery, primaryAhu, mix, adiabatic, AHU_COIL } from '../../systems/models.js';
 import { CP_AIR, CP_VAP } from '../../systems/psychro.js';
+import { tr, trTex, LANG } from '../lib/i18n.js';
+const short = s => LANG === 'en' ? s : s + ' (short)';
 
 const CH = { x: 30, y: 24, w: 760, h: 520 };
 const citeAhu = 'ASHRAE HVAC Systems & Equipment 2024, ch. 4 · S3 (1) Equipment';
@@ -170,7 +172,7 @@ export default {
         c.move(F.at(2), ZS.R1, ZS.C2, { color: C.cold });
         c.point(F.at(2), ZS.C2, '2', { color: C.cold, place: 'dl', size: 19 });
         c.move(F.at(3), ZS.C2, ZS.S, { color: C.sens, w: 4 });
-        c.point(F.at(3), ZS.S, 'Supply air', { color: C.sens, place: 'ul', size: 19 });
+        c.point(F.at(3), ZS.S, short('Supply air'), { color: C.sens, place: 'ul', size: 19 });
         c.move(F.at(4), ZS.S, R, { color: C.room, dash: '9 7', w: 3 });
         small(F.formula(5, 380, 362, 410, `\\begin{aligned}\\dot Q_{coil} &= \\dot m\\,(h_1 - h_2)\\\\ &= ${N.mOA}\\times ${N.zsDh} = ${N.zsQ}\\ \\text{kW}\\end{aligned}`,
           [['\\dot m', 'outdoor air mass flow, kg/s'], ['h_1, h_2', 'enthalpy before and after the coil, kJ/kg']], 220));
@@ -202,7 +204,7 @@ export default {
         c.move(F.at(3), CO.C2, CO.H3, { color: C.hot, w: 4 });
         c.point(F.at(3), CO.H3, '3', { color: C.hot, place: 'd', size: 19 });
         c.move(F.at(3), CO.H3, CO.S, { color: C.sens, w: 4 });
-        c.point(F.at(3), CO.S, 'Supply air', { color: C.sens, place: 'dr', size: 19 });
+        c.point(F.at(3), CO.S, short('Supply air'), { color: C.sens, place: 'dr', size: 19 });
         table(F, [['Outdoor air', OC, C.hot, 0], ['R room = extract', R, C.room, 0], ['1 after recovery', CO.R1, C.ink, 1], ['2 after coil', CO.C2, C.cold, 2], ['3 after reheat', CO.H3, C.hot, 3], ['Supply air', CO.S, C.sens, 3]]);
       },
       steps: [
@@ -231,7 +233,7 @@ export default {
         c.move(F.at(3), WI.H3, WI.HU, { color: C.vap });
         c.point(F.at(3), WI.HU, '3', { color: C.vap, place: [-4, 30], size: 19 });
         c.move(F.at(4), WI.HU, WI.S, { color: C.sens, w: 4 });
-        c.point(F.at(4), WI.S, 'Supply air', { color: C.sens, place: 'ur', size: 19 });
+        c.point(F.at(4), WI.S, short('Supply air'), { color: C.sens, place: 'ur', size: 19 });
         table(F, [['Outdoor air', OW, C.cold, 0], ['R room = extract', RW, C.room, 0], ['1 after recovery', WI.R1, C.ink, 1], ['2 after heating', WI.H3, C.hot, 2], ['3 after steam', WI.HU, C.vap, 3], ['Supply air', WI.S, C.sens, 4]]);
       },
       steps: [
@@ -253,7 +255,7 @@ export default {
         c.point(F.at(0), OM, 'Outdoor air', { color: C.cold, place: 'dl' });
         c.point(F.at(0), R, 'R room = recirculated', { color: C.room, place: 'ur' });
         c.move(F.at(1), OM, R, { color: C.muted, arrow: false, dash: '9 7', w: 3 });
-        c.point(F.at(2), MX, 'Mixed air', { color: C.muted, place: 'd', size: 20 });
+        c.point(F.at(2), MX, short('Mixed air'), { color: C.muted, place: 'd', size: 20 });
         text(F.at(2), c.X(MX.T), c.Y(MX.w) - 50, `${N.fOA} % outdoor air · ${100 - N.fOA} % recirculated air`, { size: 20, anchor: 'middle', color: C.ink2 });
         c.hline(F.at(4), Math.round(h(R.T, R.w) / 1000), { color: C.sens, dash: '6 6', w: 2.2 });
         text(F.at(4), c.X(28), c.Y(0.0028), 'useful while h of outdoor air < h of R', { size: 20, color: C.sens, anchor: 'middle' });
@@ -313,11 +315,11 @@ export default {
           c.point(g, r.R, 'R', { color: C.room, place: 'ur', size: 19, r: 7 });
           r.segs.forEach(([a, b, col]) => c.move(g, a, b, { color: col, draw: false, w: 4 }));
           r.steps.forEach(([id, , s, col]) => c.point(g, s, id, { color: col, place: id === 'Supply air' ? 'dl' : 'ur', size: 19, r: 7 }));
-          list.innerHTML = `<p style="margin:0 0 12px;color:#1b1b1b;font-weight:700">${r.say}</p>`
-            + `<div class="fo-states"><table><tr><th>state</th><th>T °C</th><th>RH %</th><th>w g/kg</th><th>h kJ/kg</th></tr>`
-            + r.steps.map(([id, lab, s]) => `<tr><td><b>${id}</b> <span style="color:#6e6b66">${lab}</span></td><td>${fx(s.T)}</td><td>${pct(rhFromW(s.T, s.w))}</td><td>${g_kg(s)}</td><td>${kJ(s)}</td></tr>`).join('') + '</table></div>'
-            + (r.nums.length ? '<div class="fo-states" style="margin-top:14px"><table><tr><th>equipment</th><th>value</th></tr>' + r.nums.map(([a, v]) => `<tr><td>${a}</td><td>${v}</td></tr>`).join('') + '</table></div>' : '')
-            + `<p style="margin:12px 0 0;color:#6e6b66;font-size:17px">outdoor air ${N.vOA} m³/h = ${N.mOA} kg/s</p>`;
+          list.innerHTML = `<p style="margin:0 0 12px;color:#1b1b1b;font-weight:700">${tr(r.say)}</p>`
+            + `<div class="fo-states"><table><tr><th>${tr('state')}</th><th>T °C</th><th>${tr('RH %')}</th><th>w g/kg</th><th>h kJ/kg</th></tr>`
+            + r.steps.map(([id, lab, s]) => `<tr><td><b>${tr(id)}</b> <span style="color:#6e6b66">${LANG !== 'en' && id.length > 2 ? '' : tr(lab)}</span></td><td>${tr(fx(s.T))}</td><td>${pct(rhFromW(s.T, s.w))}</td><td>${tr(g_kg(s))}</td><td>${tr(kJ(s))}</td></tr>`).join('') + '</table></div>'
+            + (r.nums.length ? '<div class="fo-states" style="margin-top:14px"><table><tr><th>' + tr('equipment') + '</th><th>' + tr('value') + '</th></tr>' + r.nums.map(([a, v]) => `<tr><td>${tr(a)}</td><td>${tr(v)}</td></tr>`).join('') + '</table></div>' : '')
+            + `<p style="margin:12px 0 0;color:#6e6b66;font-size:17px">${tr(`outdoor air ${N.vOA} m³/h = ${N.mOA} kg/s`)}</p>`;
         }
         buttons.forEach(b => b.addEventListener('click', e => { e.stopPropagation(); draw(b.dataset.k); }));
         draw('zar');
@@ -348,7 +350,7 @@ export default {
           if (A) line(g, cx0 + A[0], cy0 + A[1], cx0 + A[2], cy0 + A[3], { color: A[4], w: 3, arrow: true });
           if (kind === 'none') circle(g, cx0, cy0, 5, { fill: C.ink2 });
           if (kind === 'mix') { circle(g, cx0 - 18, cy0 + 8, 4, { fill: C.hot }); circle(g, cx0 + 18, cy0 - 8, 4, { fill: C.room }); line(g, cx0 - 18, cy0 + 8, cx0 + 18, cy0 - 8, { color: C.muted, w: 2 }); circle(g, cx0, cy0, 5, { fill: C.muted }); }
-          text(g, cx, 452, label, { size: 17, anchor: 'middle', color: C.ink2, weight: 600 });
+          text(g, cx, 452, LANG === 'en' ? label : label + ' (short)', { size: 17, anchor: 'middle', color: C.ink2, weight: 600 });
         };
         const g1 = F.at(1);
         const filt = (g, x, y, hh, col) => { let d = `M${x},${y}`; for (let i = 0; i < 8; i++) d += ` L${x + (i % 2 ? 0 : 22)},${y + (i + 1) * hh / 8}`; path(g, d, { color: col, w: 2.5 }); };
@@ -401,10 +403,10 @@ export default {
       title: 'Why the sections follow this order',
       cite: citeAhu,
       html: `<div class="cols" style="--n:2;gap:24px">
-        <div class="card" data-step="1"><h4>1 · Filtration first</h4>Dust reduces the heat transfer of the fins and, on a wet coil, supports microbial growth. Filtration protects every downstream section.</div>
-        <div class="card cold" data-step="2"><h4>2 · Cooling before heating</h4>Only a coil below the dew point removes water. The heating coil after it corrects the temperature (reheat).</div>
-        <div class="card hot" data-step="3"><h4>3 · Humidify warm air</h4>At 5 °C saturated air holds ${N.sat5} g/kg; at 22 °C, ${N.sat22} g/kg. Steam injected into cold air condenses in the duct.</div>
-        <div class="card" data-step="4"><h4>4 · Fan heat</h4>The fan's power ends up as heat in the air: about ${N.fanK} K at 800 Pa. Downstream of the coil it adds to the supply temperature.</div></div>`,
+        <div class="card" data-step="1"><h4>1 · Filtration first</h4>${tr('Dust reduces the heat transfer of the fins and, on a wet coil, supports microbial growth. Filtration protects every downstream section.')}</div>
+        <div class="card cold" data-step="2"><h4>2 · Cooling before heating</h4>${tr('Only a coil below the dew point removes water. The heating coil after it corrects the temperature (reheat).')}</div>
+        <div class="card hot" data-step="3"><h4>3 · Humidify warm air</h4>${tr(`At 5 °C saturated air holds ${N.sat5} g/kg; at 22 °C, ${N.sat22} g/kg. Steam injected into cold air condenses in the duct.`)}</div>
+        <div class="card" data-step="4"><h4>4 · Fan heat</h4>${tr(`The fan's power ends up as heat in the air: about ${N.fanK} K at 800 Pa. Downstream of the coil it adds to the supply temperature.`)}</div></div>`,
       steps: [
         { say: 'Each section conditions the air for the next one.', tag: 'each prepares the next' },
         { say: '**Filtration** goes first, to keep the coils and the recovery clean.', tag: 'filtration first' },
@@ -421,11 +423,11 @@ export default {
       fig(F) {
         F.formula(0, 20, 0, 470, '\\dot m_{sup} = \\dfrac{\\dot Q_s}{c_p\\,(T_R - T_{sup})}',
           [['\\dot m_{sup}', 'supply air mass flow, kg/s'], ['\\dot Q_s', 'sensible load of the room, W'], ['c_p', `specific heat of moist air ≈ ${N.cp} J/(kg·K)`], ['T_R', 'room temperature, °C'], ['T_{sup}', 'Supply air temperature, °C']], 290);
-        F.html(1, 510, 0, 380, 290, `<table><tr><th>T<sub>sup</sub></th><th>typical</th><th>ΔT to room</th></tr>
-          <tr><td style="color:${C.cold}"><b>cooling</b></td><td>12–16 °C</td><td>8–12 K</td></tr>
-          <tr><td style="color:${C.hot}"><b>heating</b></td><td>≤ 30–35 °C</td><td>≲ 10–15 K</td></tr></table>
-          <div style="font-size:16px;line-height:1.35;color:#6e6b66;padding:8px 10px">Colder: draughts, cold air falling into the occupied zone, condensation on ducts and diffusers. Warmer: the air stratifies under the ceiling.</div>`, 'fo-states');
-        F.html(2, 20, 280, 860, 74, `<div style="font-size:23px">${window.katex ? katex.renderToString(`\\dot m_{SUP} = \\dfrac{40\\,000\\ \\text{W}}{${N.cp.replace('\u2009', '\\,')}\\ \\text{J/(kg K)}\\times(25 - ${TS})\\ \\text{K}} = ${N.mSup}\\ \\text{kg/s}`) : ''}</div>`);
+        F.html(1, 510, 0, 380, 290, `<table><tr><th>${tr('T<sub>sup</sub>')}</th><th>${tr('typical')}</th><th>${tr('ΔT to room')}</th></tr>
+          <tr><td style="color:${C.cold}"><b>${tr('cooling')}</b></td><td>12–16 °C</td><td>8–12 K</td></tr>
+          <tr><td style="color:${C.hot}"><b>${tr('heating')}</b></td><td>≤ 30–35 °C</td><td>≲ 10–15 K</td></tr></table>
+          <div style="font-size:16px;line-height:1.35;color:#6e6b66;padding:8px 10px">${tr('Colder: draughts, cold air falling into the occupied zone, condensation on ducts and diffusers. Warmer: the air stratifies under the ceiling.')}</div>`, 'fo-states');
+        F.html(2, 20, 280, 860, 74, `<div style="font-size:23px">${window.katex ? katex.renderToString(trTex(`\\dot m_{SUP} = \\dfrac{40\\,000\\ \\text{W}}{${N.cp.replace('\u2009', '\\,')}\\ \\text{J/(kg K)}\\times(25 - ${TS})\\ \\text{K}} = ${N.mSup}\\ \\text{kg/s}`)) : ''}</div>`);
         const sc = 600 / vSup, bx = 40;
         const g2 = F.at(3);
         el(g2, 'rect', { x: bx, y: 390, width: vSup * sc, height: 50, rx: 6, fill: C.cold, opacity: 0.85 });
@@ -457,7 +459,7 @@ export default {
         c.point(F.at(0), OS, 'Outdoor air', { color: C.hot, place: 'u' });
         c.point(F.at(0), R, 'R room = recirculated', { color: C.room, place: 'ur' });
         c.move(F.at(1), OS, R, { color: C.muted, arrow: false, dash: '9 7', w: 2.5 });
-        c.point(F.at(1), MM, 'Mixed air', { color: C.muted, place: [0, 36], size: 20 });
+        c.point(F.at(1), MM, short('Mixed air'), { color: C.muted, place: [0, 36], size: 20 });
         c.move(F.at(2), MM, CM.out, { color: C.cold });
         c.point(F.at(2), CM.out, 'C', { color: C.cold, place: 'l', size: 20 });
         c.hline(F.at(3), +fx(h(MM.T, MM.w) / 1000, 0), { color: C.sens, dash: '6 6' });

@@ -3,6 +3,7 @@ import { C, el, text, box, line, path, circle, drop, coil as coilDraw, stream } 
 import { st, fx, g_kg, kJ, wSat, wFromRh, rhFromW, h, tdp, twb, vol } from '../lib/pchart.js';
 import { CP_AIR, CP_VAP, H_FG0 } from '../../systems/psychro.js';
 import { coil, adiabatic, recovery, RECOVERY, mix } from '../../systems/models.js';
+import { trTex, LANG } from '../lib/i18n.js';
 
 const CH = { x: 30, y: 24, w: 760, h: 520 };              // chart filling a split figure
 const CHD = { x: 30, y: 178, w: 760, h: 384 };            // chart under a duct drawing
@@ -16,6 +17,8 @@ const kj = x => fx(x / 1000, 1);                          // J/kg → kJ/kg
 const kW = x => fx(x / 1000, 1);                          // W → kW
 const cpm = s => CP_AIR + s.w * CP_VAP;                   // specific heat of moist air, J/(kg·K)
 const S = String.raw;
+// labels with no room for the full translated term look up a shorter one: key 'Supply air (short)'
+const short = s => LANG === 'en' ? s : s + ' (short)';
 
 // a duct seen from the side with one device in the middle; returns the device's centre
 function duct(g, device, { inLab, outLab, inCol = C.ink2, outCol = C.ink2 } = {}) {
@@ -275,7 +278,7 @@ export default {
         [0, 1, 2, 3].forEach(i => drop(g0, 150 + i * 20, 380 + (i % 2) * 14, 1.3));
         F.formula(1, 400, 30, 480, S`\dot m_w = \dot m_a\,(w_A - w_B)`,
           [WHERE_M, ['\\dot m_w', 'condensate flow, kg/s (1 kg ≈ 1 l)'], ['w_A,\\,w_B', 'humidity ratio at the coil inlet and outlet, kg/kg dry air']], 260);
-        const tx = s => window.katex ? katex.renderToString(s, { throwOnError: false }) : s;
+        const tx = s => window.katex ? katex.renderToString(trTex(s), { throwOnError: false }) : s;
         F.html(2, 410, 300, 480, 170, `<div style="font-size:23px;line-height:1.7">${AHU_V} m³/h → ${tx(S`\dot m_a = ${N.ahuM}\ \text{kg/s}`)}<br>${tx(S`w_A - w_B = ${N.wetDw}\ \text{g/kg}`)}<br><span style="font-size:34px;color:${C.vap};font-weight:600">${tx(S`\dot m_w \approx ${N.cond}\ \text{l/h}`)}</span></div>`);
         const g3 = F.at(3);
         el(g3, 'path', { d: 'M110,400 h140 v26 h-140 z', fill: C.vapBg, stroke: C.vap, 'stroke-width': 2.5 });
@@ -514,7 +517,7 @@ export default {
         text(g0, 735, 380, 'room R\n25 °C · 50 %', { size: 21, anchor: 'middle', weight: 600, color: C.room });
         box(g0, 300, 340, 190, 80, { label: 'AHU', sub: 'coils, fan', size: 22 });
         path(g0, 'M490,380 H594', { color: C.cold, w: 4, arrow: true });
-        text(g0, 545, 368, 'Supply air', { size: 17, color: C.cold, anchor: 'middle', weight: 600 });
+        text(g0, 545, 368, short('Supply air'), { size: 17, color: C.cold, anchor: 'middle', weight: 600 });
         text(g0, 545, 440, `${V_SUP} m³/h`, { size: 17, color: C.cold, anchor: 'middle' });
         const g1 = F.at(1);
         path(g1, 'M30,380 H210', { color: C.hot, w: 4, arrow: true });
@@ -552,7 +555,7 @@ export default {
         c.move(F.at(1), R, MO, { color: C.muted, arrow: false, w: 3.5 });
         c.point(F.at(2), MM, 'Mixed air', { color: C.ink, place: 'ul' });
         text(F.at(2), c.X(MM.T) + 14, c.Y(MM.w) + 34, `${N.xOda} of the way from R`, { size: 18, color: C.muted });
-        F.states(2, PX, 24, [['Outdoor air', MO, C.hot], ['R', R, C.room], ['Mixed air', MM, C.ink]], PW);
+        F.states(2, PX, 24, [[short('Outdoor air'), MO, C.hot], ['R', R, C.room], [short('Mixed air'), MM, C.ink]], PW);
         F.formula(3, PX, 160, PW, S`\footnotesize\begin{aligned} \dot m_M &= \dot m_O + \dot m_R\\ w_M &= \frac{\dot m_O w_O + \dot m_R w_R}{\dot m_M}\\ h_M &= \frac{\dot m_O h_O + \dot m_R h_R}{\dot m_M}\end{aligned}`,
           [['\\dot m_O,\\,\\dot m_R', 'outdoor, recirculation dry-air flow, kg/s'], ['w,\\ h', 'humidity ratio, enthalpy']], 360);
       },
@@ -574,8 +577,8 @@ export default {
         for (let i = -4; i <= 4; i++) path(g1, `M${cx - r + Math.abs(i) * r / 5},${cy + i * r / 5} L${cx + r - Math.abs(i) * r / 5},${cy + i * r / 5}`, { color: C.line, w: 1 });
         path(g1, `M20,${cy} H${cx - r - 4}`, { color: C.hot, w: 4, arrow: true }); path(g1, `M${cx + r},${cy} H380`, { color: C.sens, w: 4, arrow: true });
         path(g1, `M${cx},${cy + 140} V${cy + r + 4}`, { color: C.room, w: 4, arrow: true }); path(g1, `M${cx},${cy - r} V${cy - 140}`, { color: C.muted, w: 4, arrow: true });
-        text(g1, 24, cy - 12, 'Outdoor air', { size: 17, color: C.hot, weight: 600 }); text(g1, 378, cy - 12, 'Supply air', { size: 17, color: C.sens, weight: 600, anchor: 'end' });
-        text(g1, cx + 12, cy + 136, 'Extract air', { size: 17, color: C.room, weight: 600 }); text(g1, cx + 12, cy - 124, 'Exhaust air', { size: 17, color: C.muted, weight: 600 });
+        text(g1, 24, cy - 12, 'Outdoor air', { size: 17, color: C.hot, weight: 600 }); text(g1, 378, cy - 12, short('Supply air'), { size: 17, color: C.sens, weight: 600, anchor: 'end' });
+        text(g1, cx + 12, cy + 136, short('Extract air'), { size: 17, color: C.room, weight: 600 }); text(g1, cx + 12, cy - 124, short('Exhaust air'), { size: 17, color: C.muted, weight: 600 });
         text(g1, cx, 330, 'plate exchanger', { size: 19, weight: 600, anchor: 'middle' });
         // runaround coils
         const g2 = F.at(2);
@@ -591,8 +594,8 @@ export default {
         path(g3, 'M520,280 H830', { color: C.ink, w: 3 });
         path(g3, 'M520,170 H640', { color: C.hot, w: 4, arrow: true }); path(g3, 'M704,170 H830', { color: C.sens, w: 4, arrow: true });
         path(g3, 'M830,390 H704', { color: C.room, w: 4, arrow: true }); path(g3, 'M640,390 H520', { color: C.muted, w: 4, arrow: true });
-        text(g3, 524, 155, 'Outdoor air', { size: 17, color: C.hot, weight: 600 }); text(g3, 826, 155, 'Supply air', { size: 17, color: C.sens, weight: 600, anchor: 'end' });
-        text(g3, 826, 420, 'Extract air', { size: 17, color: C.room, weight: 600, anchor: 'end' }); text(g3, 524, 420, 'Exhaust air', { size: 17, color: C.muted, weight: 600 });
+        text(g3, 524, 155, 'Outdoor air', { size: 17, color: C.hot, weight: 600 }); text(g3, 826, 155, short('Supply air'), { size: 17, color: C.sens, weight: 600, anchor: 'end' });
+        text(g3, 826, 420, short('Extract air'), { size: 17, color: C.room, weight: 600, anchor: 'end' }); text(g3, 524, 420, short('Exhaust air'), { size: 17, color: C.muted, weight: 600 });
         path(g3, 'M720,90 C780,90 780,250 720,260', { color: C.ink2, w: 2.5, arrow: true });
         text(g3, 672, 540, 'rotary wheel', { size: 19, weight: 600, anchor: 'middle' });
         const g4 = F.at(4);
@@ -619,7 +622,7 @@ export default {
         c.point(F.at(1), PLATE.supply, 'P  plate', { color: C.ink, place: 'u', size: 18 });
         c.move(F.at(2), MO, SORP.supply, { color: C.green });
         c.point(F.at(2), SORP.supply, 'W  wheel', { color: C.green, place: 'dr', size: 18 });
-        F.states(2, PX, 24, [['Outdoor air', MO, C.hot], ['Extract air', R, C.room], ['P', PLATE.supply, C.ink], ['W', SORP.supply, C.green]], PW);
+        F.states(2, PX, 24, [[short('Outdoor air'), MO, C.hot], [LANG === 'en' ? 'Extract air' : 'R', R, C.room], ['P', PLATE.supply, C.ink], ['W', SORP.supply, C.green]], PW);
         F.formula(3, PX, 210, PW, S`\footnotesize\begin{aligned}\varepsilon_s &= \frac{T_{out}-T_{sup}}{T_{out}-T_{ext}}\\ \varepsilon_l &= \frac{w_{out}-w_{sup}}{w_{out}-w_{ext}}\end{aligned}`,
           [['T,\\ w', 'dry bulb, humidity ratio of each stream'], ['\\varepsilon_s,\\,\\varepsilon_l', 'sensible, latent effectiveness']], 340);
         text(F.at(4), c.X(16), c.Y(0.0035), `ventilation load, ${N.vOda} m³/h:\n${N.qv0} kW → plate ${N.qvP} kW → wheel ${N.qvW} kW`, { size: 19, color: C.ink2, weight: 600 });

@@ -40,8 +40,8 @@ function trHtml(h) {
   return d.innerHTML;
 }
 // selector de idioma (portada) y tecla L para cambiar
-const langPicker = () => `<div class="langs">${LANGS.map(l => `<a href="?lang=${l}" class="${l === LANG ? 'on' : ''}" data-lang="${l}">${l.toUpperCase()}</a>`).join('')}</div>`;
-document.addEventListener('click', e => { const a = e.target.closest('.langs a'); if (a) { e.preventDefault(); setLang(a.dataset.lang); } });
+const langPicker = () => `<div class="langs">${LANGS.map(l => `<a href="?lang=${l}" class="${l === LANG ? 'on' : ''}" data-lang="${l}">${l.toUpperCase()}</a>`).join('')}<a class="home" href="../">MEP Knowledge Base</a></div>`;
+document.addEventListener('click', e => { const a = e.target.closest('.langs a[data-lang]'); if (a) { e.preventDefault(); setLang(a.dataset.lang); } });
 document.addEventListener('keydown', e => { if (e.key === 'l' || e.key === 'L') setLang(LANGS[(LANGS.indexOf(LANG) + 1) % LANGS.length]); });
 const stepOf = s => typeof s === 'string' ? { say: s } : s;
 

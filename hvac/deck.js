@@ -18,12 +18,9 @@ import S3 from './sections/s3-ahu.js';
 import S4 from './sections/s4-plant.js';
 import S5 from './sections/s5-systems.js';
 import S6 from './sections/s6-design.js';
-import S7 from './sections/s7-fooled.js';
 
-// ?deck=fooled opens the short "Don't get fooled" deck on its own
-const DECK = new URLSearchParams(location.search).get('deck');
-const SECTIONS = DECK === 'fooled' ? [{ ...S7, n: 0 }] : [S0, S1, S2, S3, S4, S5, S6];
-document.title = tr(DECK === 'fooled' ? 'Don’t get fooled · Airport Building Systems' : document.title);
+const SECTIONS = [S0, S1, S2, S3, S4, S5, S6];
+document.title = tr(document.title);
 const FOOT = tr('Airport Building Systems · HVAC');
 const FIG = { split: [900, 640], wide: [1500, 560] };
 const esc = s => String(s).replace(/&(?![a-z#0-9]+;)/gi, '&amp;');

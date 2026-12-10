@@ -89,14 +89,14 @@ export default {
           <tr data-step="2"><td><b>Detección</b></td><td>Si la superficie construida &gt; 1 000 m²</td><td>Diseño según UNE 23007-14</td></tr>
           <tr data-step="2"><td><b>Alarma</b></td><td>Si la ocupación &gt; 500 personas, con megafonía</td><td>Pulsadores a ≤ 25 m de recorrido</td></tr>
           <tr data-step="3"><td><b>Columna seca</b></td><td>Si la altura de evacuación &gt; 24 m</td><td>DN 80, salidas de 45 mm en planta</td></tr>
-          <tr data-step="3"><td><b>Hidrantes</b></td><td>En pública concurrencia, solo cines, teatros, auditorios y discotecas de 500–10 000 m² (y recintos deportivos)</td><td>≥ 500 l/min por salida durante ≥ 1 h</td></tr>
+          <tr data-step="3"><td><b>Hidrantes</b></td><td>En general, si hay más de 1 persona cada 5 m² y 2 000–10 000 m² construidos: uno hasta 10 000 m². En pública concurrencia, además, cines, teatros, auditorios y discotecas de 500–10 000 m²</td><td>≥ 500 l/min por salida durante ≥ 1 h</td></tr>
           <tr data-step="4"><td><b>Rociadores</b></td><td>No por superficie en este uso: solo si la altura de evacuación &gt; 80 m, o en cocinas &gt; 50 kW</td><td>Diseño según UNE-EN 12845</td></tr>
         </table>`,
       steps: [
         'El **extintor** es obligatorio siempre: a 15 m de recorrido como mucho.',
         'Las **BIE**, en pública concurrencia, a partir de **500 m²** construidos.',
         'La **detección**, a partir de **1 000 m²**; la **alarma**, con más de 500 ocupantes.',
-        'La **columna seca** depende de la altura; los **hidrantes**, en este uso, solo para salas de espectáculos.',
+        'La **columna seca** depende de la altura; los **hidrantes**, de la densidad de ocupación y de la superficie.',
         'Y los **rociadores**, que mucha gente da por supuestos, **no los exige** el DB SI en pública concurrencia por superficie. En comercial, sí: más de 1 500 m² con carga de fuego alta.',
       ],
       notes: 'El DB SI 4 dice CUÁNDO hay que poner cada instalación (según el uso y el tamaño); el RIPCI dice CÓMO deben ser (caudales, presiones, distancias, mantenimiento) y remite a las normas UNE de diseño: UNE 23500 (abastecimiento de agua), UNE-EN 12845 (rociadores), UNE 23007-14 (detección), UNE-EN 671 (BIE). Una terminal de aeropuerto se trata en la práctica como pública concurrencia; en DB SI 3 las zonas de público de terminales de transporte se ocupan a 10 m²/persona. Comercial: BIE > 500 m², alarma > 1 000 m², detección > 2 000 m², hidrantes 1 000–10 000 m², rociadores si la superficie de venta > 1 500 m² y la carga de fuego > 500 MJ/m².',

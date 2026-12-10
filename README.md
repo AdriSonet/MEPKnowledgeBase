@@ -7,7 +7,6 @@ Interactive teaching material for **Airport Building Systems** (ESEIAAT, Univers
 | Thermal loads of a room | `loads/` | Interactive 3D look at the processes behind a room's thermal load through a design day |
 | Systems | `systems/` | Scrolling page: coils, air handling unit, heat recovery, with a live psychrometric chart |
 | Psychrometrics and HVAC systems | `hvac/` | Reveal.js class, 2 hours, 76 slides |
-| Don't get fooled | `hvac/?deck=fooled` | Short class: six everyday cases checked on the psychrometric chart |
 | Indoor low-voltage distribution (REBT) | `rebt/` | Reveal.js class, 45 slides |
 | Cold water and domestic hot water | `dhw/` | Reveal.js class, 1 hour, 37 slides |
 | Fire protection and drainage | `fire/` | Reveal.js class, 41 slides (CTE DB SI, RIPCI, UNE-EN 12845, CTE DB HS 5) |

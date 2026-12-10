@@ -37,7 +37,7 @@
   .group h2 { font-size: 16px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin: 0; color: var(--upc); }
   .group i { width: 10px; height: 10px; border-radius: 2px; background: var(--c); display: inline-block; transform: translateY(-1px); }
   .group p { margin: 0; color: var(--muted); font-size: 15px; }
-  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .cards { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 18px; }
   section.half .cards { grid-template-columns: repeat(2, 1fr); }
   @media (max-width: 1100px) { .cards { grid-template-columns: repeat(2, 1fr); } section.half { grid-column: span 4; } }
   @media (max-width: 560px) { .cards, section.half .cards { grid-template-columns: 1fr; } }
@@ -130,11 +130,6 @@ const pic = {
     <path d="M52 115 C130 111 210 98 276 66 M52 116.5 C140 114 220 107 276 92" stroke="#d6d1c8"/>
     <path d="M232 62 L150 96 L150 80" stroke="#c2452d" stroke-width="2"/>
     <circle cx="232" cy="62" r="5" fill="#c2452d" stroke="none"/><circle cx="150" cy="96" r="5" fill="#2f6fc0" stroke="none"/><circle cx="150" cy="80" r="5" fill="#1b1b1b" stroke="none"/></svg>`,
-  fooled: `<svg viewBox="0 0 320 140" fill="none" stroke="#1b1b1b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M70 112 V40 M70 112 H258" stroke="#6e6b66"/>
-    <rect x="92" y="52" width="34" height="60" fill="#c2452d22" stroke="#c2452d"/><rect x="144" y="76" width="34" height="36"/><rect x="196" y="92" width="34" height="20" fill="#2f6fc022" stroke="#2f6fc0"/>
-    <path d="M86 40 H240" stroke-dasharray="5 5" stroke="#c2452d"/>
-    <text x="252" y="46" font-family="Arial, sans-serif" font-size="22" fill="#c2452d" stroke="none">?</text></svg>`,
   power: `<svg viewBox="0 0 320 140" fill="none" stroke="#1b1b1b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
     <path d="M30 70 H78" stroke-width="2.5"/><rect x="78" y="46" width="44" height="48" rx="3"/><path d="M90 78 L110 60" stroke="#b07a12" stroke-width="2.5"/>
     <path d="M122 70 H160 M160 30 V110 M160 30 H206 M160 70 H206 M160 110 H206"/>
@@ -185,12 +180,6 @@ const GROUPS = [
         text: { es: 'Aire húmedo y diagrama, procesos, la UTA según el clima, producción de calor y frío, tipos de sistema y dimensionado.',
                 ca: 'Aire humit i diagrama, processos, la UTA segons el clima, producció de calor i fred, tipus de sistema i dimensionament.',
                 en: 'Moist air and the chart, processes, the air handling unit by climate, heat and cold generation, system types and sizing.' } },
-      { href: 'hvac/?deck=fooled', pic: 'fooled',
-        kind: { es: 'Clase corta', ca: 'Classe curta', en: 'Short class' },
-        title: { es: 'Que no te engañen', ca: 'Que no t’enganyin', en: 'Don’t get fooled' },
-        text: { es: 'Seis casos cotidianos, del «mini aire acondicionado» al suelo refrescante y el equipo portátil, comprobados sobre el diagrama psicrométrico.',
-                ca: 'Sis casos quotidians, del «mini aire condicionat» al terra refrescant i l’equip portàtil, comprovats sobre el diagrama psicromètric.',
-                en: 'Six everyday cases, from the “mini air conditioner” to the cooled floor and the portable unit, checked on the psychrometric chart.' } },
     ] },
   { c: 'var(--power)',
     name: { es: 'Electricidad', ca: 'Electricitat', en: 'Electricity' },
@@ -230,7 +219,7 @@ function render() {
   document.getElementById('groups').innerHTML = GROUPS.map(g => `
     <section class="${g.items.length < 3 ? 'half' : ''}" style="--c:${g.c}">
       <div class="group"><i></i><h2>${esc(g.name[LANG])}</h2><p>${esc(g.sub[LANG])}</p></div>
-      <div class="cards">${g.items.map(m => `
+      <div class="cards" style="--n:${Math.max(g.items.length, 2)}">${g.items.map(m => `
         <a class="card" href="${m.href}">
           <div class="pic">${pic[m.pic]}</div>
           <div class="txt"><div class="kind">${esc(m.kind[LANG])}</div><h3>${esc(m.title[LANG])}</h3><p>${esc(m.text[LANG])}</p></div>

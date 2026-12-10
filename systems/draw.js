@@ -23,7 +23,7 @@ export const stText = (s, p) => [`${fx(s.T)} °C`, `${fx(s.w * 1000)} g/kg · ${
 export function helpers(ctx, env) {
   const D = {
     ctx, env,
-    font(size = 12, weight = 400, mono = false) { ctx.font = `${weight} ${size * env.fb}px ${mono ? '"IBM Plex Mono", monospace' : '"IBM Plex Sans", system-ui, sans-serif'}`; },
+    font(size = 12, weight = 400, mono = false) { ctx.font = `${weight} ${size * env.fb}px ${mono ? '"Helvetica Neue", Arial, sans-serif' : '"Helvetica Neue", Arial, system-ui, sans-serif'}`; },
     text(s, x, y, { size = 12, weight = 400, color = INK2, align = 'left', mono = false, base = 'alphabetic', halo = false } = {}) {
       D.font(size, weight, mono); ctx.textAlign = align; ctx.textBaseline = base;
       if (halo) { ctx.lineWidth = 4; ctx.strokeStyle = PAPER; ctx.lineJoin = 'round'; ctx.strokeText(s, x, y); }

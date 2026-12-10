@@ -3,77 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MEP Knowledge Base</title>
-<meta name="description" content="Interactive material on building services: thermal loads, HVAC, electricity and water.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<title>MEP Knowledge Base · Airport Building Systems · ESEIAAT</title>
+<meta name="description" content="Airport Building Systems (ESEIAAT, UPC): interactive material on building services: thermal loads, HVAC, electricity, water, fire protection and drainage.">
 <style>
-  :root { --ink: #1b1b1b; --ink2: #3a3a3a; --muted: #6e6b66; --line: #d6d1c8; --line2: #ece8e1; --paper: #fbfaf7; --card: #ffffff;
-          --air: #c2452d; --power: #b07a12; --water: #2f6fc0; }
+  /* UPC corporate identity: blue #016AB4, Helvetica Neue / Arial, UPC mark on blue */
+  :root { --upc: #016AB4; --upc-dark: #00507f; --ink: #1b1b1b; --ink2: #3a3a3a; --muted: #5f6670; --line: #d5dde6; --line2: #e8eef4; --paper: #ffffff; --tint: #f4f7fb;
+          --air: #c2452d; --power: #b07a12; --water: #016AB4; --fire: #c8442f; }
   * { box-sizing: border-box; }
   html { background: var(--paper); }
-  body { margin: 0; font-family: "IBM Plex Sans", system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
-  .wrap { max-width: 1280px; margin: 0 auto; padding: 44px 32px 64px; }
-  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
-  .mark { font-family: "IBM Plex Mono", monospace; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-  h1 { font-size: clamp(38px, 6vw, 68px); line-height: 1.02; font-weight: 600; letter-spacing: -.025em; margin: 14px 0 18px; }
-  h1 span { color: var(--muted); font-weight: 400; }
-  .lead { max-width: 660px; font-size: 19px; line-height: 1.5; color: var(--ink2); margin: 0; }
-  .langs { display: flex; gap: 4px; font-family: "IBM Plex Mono", monospace; font-size: 13px; }
-  .langs button { font: inherit; background: none; border: 1px solid transparent; border-radius: 6px; padding: 5px 9px; color: var(--muted); cursor: pointer; }
-  .langs button:hover { color: var(--ink); border-color: var(--line); }
-  .langs button[aria-pressed="true"] { color: var(--paper); background: var(--ink); }
-  .langs button:focus-visible, a.card:focus-visible { outline: 2px solid #2f6fc0; outline-offset: 3px; }
+  body { margin: 0; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .band { background: var(--upc); color: #fff; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+  header .wrap { padding-top: 34px; padding-bottom: 46px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .logo { height: 54px; width: auto; display: block; }
+  .course { margin-top: 44px; font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.82); }
+  h1 { font-size: clamp(40px, 6.2vw, 72px); line-height: 1.02; font-weight: 700; letter-spacing: -.02em; margin: 10px 0 6px; }
+  .school { font-size: 19px; line-height: 1.4; color: rgba(255,255,255,.9); margin: 0 0 22px; }
+  .school b { font-weight: 700; color: #fff; }
+  .lead { max-width: 720px; font-size: 19px; line-height: 1.5; color: rgba(255,255,255,.92); margin: 0; }
+  .site { display: inline-block; margin-top: 26px; font-size: 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; border: 1.5px solid rgba(255,255,255,.55); border-radius: 6px; padding: 6px 12px; }
+  .langs { display: flex; gap: 6px; font-size: 14px; font-weight: 700; }
+  .langs button { font: inherit; background: none; border: 1.5px solid rgba(255,255,255,.55); border-radius: 6px; padding: 5px 11px; color: #fff; cursor: pointer; }
+  .langs button:hover { border-color: #fff; }
+  .langs button[aria-pressed="true"] { color: var(--upc); background: #fff; border-color: #fff; }
+  .langs button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  a.card:focus-visible { outline: 2px solid var(--upc); outline-offset: 3px; }
 
-  main { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 18px; }
-  section { margin-top: 54px; grid-column: span 4; }
+  main { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 18px; padding-bottom: 20px; }
+  section { margin-top: 50px; grid-column: span 4; }
   section.half { grid-column: span 2; }
-  .group { display: flex; align-items: baseline; gap: 14px; border-top: 1.5px solid var(--ink); padding-top: 12px; margin-bottom: 18px; }
-  .group h2 { font-size: 15px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; margin: 0; }
-  .group i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); display: inline-block; transform: translateY(-1px); }
+  .group { display: flex; align-items: baseline; gap: 14px; border-top: 3px solid var(--upc); padding-top: 12px; margin-bottom: 18px; }
+  .group h2 { font-size: 16px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin: 0; color: var(--upc); }
+  .group i { width: 10px; height: 10px; border-radius: 2px; background: var(--c); display: inline-block; transform: translateY(-1px); }
   .group p { margin: 0; color: var(--muted); font-size: 15px; }
   .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
   section.half .cards { grid-template-columns: repeat(2, 1fr); }
   @media (max-width: 1100px) { .cards { grid-template-columns: repeat(2, 1fr); } section.half { grid-column: span 4; } }
   @media (max-width: 560px) { .cards, section.half .cards { grid-template-columns: 1fr; } }
-  a.card { display: grid; grid-template-rows: auto 1fr auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+  a.card { display: grid; grid-template-rows: auto 1fr auto; background: #fff; border: 1.5px solid var(--line); border-radius: 8px; overflow: hidden;
            color: inherit; text-decoration: none; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
-  a.card:hover { transform: translateY(-3px); border-color: var(--c); box-shadow: 0 10px 28px rgba(27, 27, 27, .09); }
-  .pic { background: var(--paper); border-bottom: 1px solid var(--line2); aspect-ratio: 16 / 7; display: grid; place-items: center; }
+  a.card:hover { transform: translateY(-3px); border-color: var(--upc); box-shadow: 0 10px 28px rgba(1, 106, 180, .14); }
+  .pic { background: var(--tint); border-bottom: 1.5px solid var(--line2); aspect-ratio: 16 / 7; display: grid; place-items: center; }
   .pic svg { width: 100%; height: 100%; }
   .pic svg * { vector-effect: non-scaling-stroke; }
   .txt { padding: 16px 20px 8px; }
-  .kind { font-family: "IBM Plex Mono", monospace; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
-  .card h3 { font-size: 21px; line-height: 1.2; font-weight: 600; margin: 6px 0 8px; letter-spacing: -.01em; }
+  .kind { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+  .card h3 { font-size: 21px; line-height: 1.2; font-weight: 700; margin: 6px 0 8px; letter-spacing: -.01em; }
   .card p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink2); }
-  .go { padding: 12px 20px 16px; font-size: 14px; font-weight: 500; color: var(--muted); display: flex; justify-content: space-between; }
-  .go b { font-weight: 500; color: var(--ink); transition: transform .18s ease; }
-  a.card:hover .go b { transform: translateX(4px); color: var(--c); }
-  footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; font-size: 14px; color: var(--muted); }
-  footer a { color: inherit; }
-  @media (max-width: 560px) { .wrap { padding: 28px 18px 44px; } header { flex-direction: column-reverse; } .group { flex-direction: column; gap: 4px; } }
+  .go { padding: 12px 20px 16px; font-size: 14px; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; }
+  .go b { font-weight: 700; color: var(--upc); transition: transform .18s ease; }
+  a.card:hover .go b { transform: translateX(4px); }
+  footer { margin-top: 56px; }
+  footer .wrap { padding-top: 18px; padding-bottom: 26px; display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; font-size: 14px; color: rgba(255,255,255,.9); }
+  footer a { color: #fff; }
+  @media (max-width: 560px) { .wrap { padding: 0 18px; } .top { flex-direction: column-reverse; align-items: flex-start; } .group { flex-direction: column; gap: 4px; } }
   @media (prefers-reduced-motion: reduce) { a.card, .go b { transition: none; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <div class="mark" data-t="mark"></div>
-      <h1>MEP <span>Knowledge Base</span></h1>
-      <p class="lead" data-t="lead"></p>
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <img class="logo" src="assets/upc-white.png" alt="Universitat Politècnica de Catalunya · BarcelonaTech">
+      <nav class="langs" aria-label="Idioma · Language">
+        <button data-lang="es">ES</button><button data-lang="ca">CA</button><button data-lang="en">EN</button>
+      </nav>
     </div>
-    <nav class="langs" aria-label="Idioma · Language">
-      <button data-lang="es">ES</button><button data-lang="ca">CA</button><button data-lang="en">EN</button>
-    </nav>
-  </header>
+    <div class="course" data-t="mark"></div>
+    <h1>Airport Building Systems</h1>
+    <p class="school"><b>ESEIAAT</b> · <span data-t="school"></span></p>
+    <p class="lead" data-t="lead"></p>
+    <div class="site">MEP Knowledge Base</div>
+  </div>
+</header>
+<div class="wrap">
   <main id="groups"></main>
-  <footer>
-    <span data-t="foot"></span>
-    <span>Adrià Sonet · <a href="https://github.com/AdriSonet" rel="noopener">GitHub</a></span>
-  </footer>
 </div>
+<footer class="band">
+  <div class="wrap">
+    <span data-t="foot"></span>
+    <span>Airport Building Systems · ESEIAAT · UPC — Adrià Sonet · <a href="https://github.com/AdriSonet" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
 
 <script>
 // Language: ?lang= → last one chosen on any module (localStorage 'mep-lang') → browser language → Spanish
@@ -86,6 +98,9 @@ if (LANGS.includes(q)) localStorage.setItem('mep-lang', LANG);
 
 const T = {
   mark: { es: 'Instalaciones de edificios · material docente', ca: 'Instal·lacions d’edificis · material docent', en: 'Building services · teaching material' },
+  school: { es: 'Escola Superior d’Enginyeries Industrials, Aeroespacial i Audiovisual de Terrassa · Universitat Politècnica de Catalunya',
+            ca: 'Escola Superior d’Enginyeries Industrials, Aeroespacial i Audiovisual de Terrassa · Universitat Politècnica de Catalunya',
+            en: 'Terrassa School of Industrial, Aerospace and Audiovisual Engineering · Universitat Politècnica de Catalunya' },
   lead: {
     es: 'Material interactivo para entender las instalaciones de un edificio: de dónde salen las cargas, cómo trabajan los equipos y cómo se dimensiona. Todo calculado sobre el mismo caso, la terminal de un aeropuerto en Zaragoza.',
     ca: 'Material interactiu per entendre les instal·lacions d’un edifici: d’on surten les càrregues, com treballen els equips i com es dimensiona. Tot calculat sobre el mateix cas, la terminal d’un aeroport a Saragossa.',
@@ -119,7 +134,7 @@ const pic = {
     <path d="M70 112 V40 M70 112 H258" stroke="#6e6b66"/>
     <rect x="92" y="52" width="34" height="60" fill="#c2452d22" stroke="#c2452d"/><rect x="144" y="76" width="34" height="36"/><rect x="196" y="92" width="34" height="20" fill="#2f6fc022" stroke="#2f6fc0"/>
     <path d="M86 40 H240" stroke-dasharray="5 5" stroke="#c2452d"/>
-    <text x="252" y="46" font-family="IBM Plex Mono, monospace" font-size="22" fill="#c2452d" stroke="none">?</text></svg>`,
+    <text x="252" y="46" font-family="Arial, sans-serif" font-size="22" fill="#c2452d" stroke="none">?</text></svg>`,
   power: `<svg viewBox="0 0 320 140" fill="none" stroke="#1b1b1b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
     <path d="M30 70 H78" stroke-width="2.5"/><rect x="78" y="46" width="44" height="48" rx="3"/><path d="M90 78 L110 60" stroke="#b07a12" stroke-width="2.5"/>
     <path d="M122 70 H160 M160 30 V110 M160 30 H206 M160 70 H206 M160 110 H206"/>
@@ -127,7 +142,7 @@ const pic = {
     <path d="M226 30 H262 M226 70 H262 M226 110 H262"/>
     <circle cx="274" cy="30" r="10"/><path d="M267 23 l14 14 M281 23 l-14 14"/>
     <rect x="263" y="60" width="22" height="20" rx="3"/><path d="M270 67 v6 M278 67 v6"/>
-    <circle cx="274" cy="110" r="10"/><text x="268.5" y="115" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#1b1b1b" stroke="none">M</text></svg>`,
+    <circle cx="274" cy="110" r="10"/><text x="268.5" y="115" font-family="Arial, sans-serif" font-size="13" fill="#1b1b1b" stroke="none">M</text></svg>`,
   water: `<svg viewBox="0 0 320 140" fill="none" stroke="#1b1b1b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
     <rect x="58" y="26" width="56" height="92" rx="24"/><path d="M58 76 H114" stroke="#d6d1c8"/>
     <path d="M70 66 q8 -8 16 0 t16 0" stroke="#c2452d"/>
@@ -135,7 +150,16 @@ const pic = {
     <path d="M114 44 H236 V70" stroke="#c2452d" stroke-width="2.5"/>
     <path d="M222 70 h28 M236 70 v10" /><path d="M236 86 q-6 9 0 13 q6 -4 0 -13" fill="#2f6fc022" stroke="#2f6fc0"/>
     <path d="M236 44 H286 V118 H114" stroke="#c2452d" stroke-dasharray="6 5"/>
-    <circle cx="176" cy="118" r="10" fill="#fbfaf7"/><path d="M171 112 l10 6 l-10 6 Z"/></svg>`,
+    <circle cx="176" cy="118" r="10" fill="#f4f7fb"/><path d="M171 112 l10 6 l-10 6 Z"/></svg>`,
+  fire: `<svg viewBox="0 0 320 140" fill="none" stroke="#1b1b1b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 22 H150" stroke="#c8442f" stroke-width="2.5"/><path d="M60 22 V34 M120 22 V34" stroke="#c8442f" stroke-width="2"/>
+    <path d="M52 36 h16 M112 36 h16"/><path d="M60 38 l-16 30 M60 38 l0 34 M60 38 l16 30 M120 38 l-16 30 M120 38 l0 34 M120 38 l16 30" stroke="#c8442f" stroke-dasharray="2 5"/>
+    <path d="M86 118 q-14 -14 -2 -32 q2 10 10 12 q-2 -14 8 -22 q0 14 10 22 q8 10 -6 20 Z" fill="#c8442f22" stroke="#c8442f"/>
+    <path d="M70 118 H150" stroke="#6e6b66"/>
+    <path d="M196 26 H226 V112" stroke="#7a5233" stroke-width="2.5"/><path d="M226 112 Q226 122 238 122 H300" stroke="#7a5233" stroke-width="2.5"/>
+    <path d="M232 26 V112 M220 26 V112" stroke="#d6d1c8"/>
+    <path d="M226 40 v14 M226 64 v14 M226 88 v14" stroke="#016AB4" stroke-width="2"/>
+    <path d="M178 26 h18 M186 18 v8" /><path d="M250 112 v-8 a8 8 0 0 1 16 0 v8" stroke="#016AB4"/></svg>`,
 };
 
 const GROUPS = [
@@ -181,7 +205,7 @@ const GROUPS = [
     ] },
   { c: 'var(--water)',
     name: { es: 'Agua', ca: 'Aigua', en: 'Water' },
-    sub: { es: 'Fontanería según el CTE DB HS 4 y HE 4', ca: 'Fontaneria segons el CTE DB HS 4 i HE 4', en: 'Plumbing under the Spanish CTE DB HS 4 and HE 4' },
+    sub: { es: 'Fontanería, protección contra incendios y saneamiento', ca: 'Fontaneria, protecció contra incendis i sanejament', en: 'Plumbing, fire protection and drainage' },
     items: [
       { href: 'dhw/', pic: 'water',
         kind: { es: 'Clase · 1 h · 37 diapositivas', ca: 'Classe · 1 h · 37 diapositives', en: 'Class · 1 h · 37 slides' },
@@ -189,6 +213,12 @@ const GROUPS = [
         text: { es: 'Caudales y simultaneidad, presión, acumulación o producción instantánea, retorno, legionela y el ACS de la terminal resuelto.',
                 ca: 'Cabals i simultaneïtat, pressió, acumulació o producció instantània, retorn, legionel·la i l’ACS de la terminal resolta.',
                 en: 'Flows and simultaneity, pressure, storage or instantaneous production, recirculation, legionella and the terminal’s hot water worked out.' } },
+      { href: 'fire/', pic: 'fire',
+        kind: { es: 'Clase · 41 diapositivas', ca: 'Classe · 41 diapositives', en: 'Class · 41 slides' },
+        title: { es: 'Protección contra incendios y saneamiento', ca: 'Protecció contra incendis i sanejament', en: 'Fire protection and drainage' },
+        text: { es: 'Cuándo exige la norma extintores, BIE y rociadores, cómo se dimensionan, cómo funciona una bajante y el saneamiento de la terminal resuelto.',
+                ca: 'Quan exigeix la norma extintors, BIE i ruixadors, com es dimensionen, com funciona un baixant i el sanejament de la terminal resolt.',
+                en: 'When the codes require extinguishers, hose reels and sprinklers, how they are sized, how a stack works and the terminal’s drainage worked out.' } },
     ] },
 ];
 

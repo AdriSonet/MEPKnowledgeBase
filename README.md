@@ -1,6 +1,6 @@
 # MEP Knowledge Base
 
-Interactive teaching material on building services, in Spanish, Catalan and English. Everything is worked on the same case: an airport terminal in Zaragoza.
+Interactive teaching material for **Airport Building Systems** (ESEIAAT, Universitat Politècnica de Catalunya), in Spanish, Catalan and English, with the UPC visual identity. Everything is worked on the same case: an airport terminal in Zaragoza.
 
 | Module | Folder | What it is |
 | --- | --- | --- |
@@ -10,6 +10,7 @@ Interactive teaching material on building services, in Spanish, Catalan and Engl
 | Don't get fooled | `hvac/?deck=fooled` | Short class: six everyday cases checked on the psychrometric chart |
 | Indoor low-voltage distribution (REBT) | `rebt/` | Reveal.js class, 45 slides |
 | Cold water and domestic hot water | `dhw/` | Reveal.js class, 1 hour, 37 slides |
+| Fire protection and drainage | `fire/` | Reveal.js class, 41 slides (CTE DB SI, RIPCI, UNE-EN 12845, CTE DB HS 5) |
 
 `index.html` at the root is the landing page that links to them.
 
@@ -48,7 +49,7 @@ Read by scrolling: the drawing of the equipment and a psychrometric chart stay i
 node --test "systems/tests/*.test.mjs"
 ```
 
-## Classes (`hvac/`, `rebt/`, `dhw/`)
+## Classes (`hvac/`, `rebt/`, `dhw/`, `fire/`)
 
 Reveal.js decks that share one engine (`deck.js`, `lib/svg.js`, `deck.css`): each slide is a figure built step by step with one sentence per step. → advances one idea at a time, S opens the speaker notes, O the overview, F full screen, L changes language, and `?print-pdf` prints one page per step. Each section is one file in `sections/`. The HVAC deck computes every number with `systems/psychro.js` and `systems/models.js`; its outline is in `hvac/OUTLINE.md`.
 

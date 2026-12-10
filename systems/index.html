@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Systems · coils, air handling and heat recovery</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
     --ink: #1b1b1b; --ink-2: #3a3a3a; --muted: #6e6b66; --line: #e3dfd8; --line-2: #efece6;
@@ -17,12 +15,12 @@
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
   ::selection { background: #cfe0f5; }
   button, input { font: inherit; color: inherit; }
   button { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
-  .mono, .num { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .mono, .num { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif, ui-monospace, monospace; font-variant-numeric: tabular-nums; }
 
   /* ---- top bar */
   #top { position: sticky; top: 0; z-index: 10; height: var(--top-h); display: flex; align-items: center; gap: 16px; padding: 0 18px; background: rgba(251,250,247,.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
@@ -78,7 +76,7 @@
   .ztab table + table { margin-top: 5px; border-top: 1px solid var(--line); }
   .ztab th { text-align: left; font-weight: 500; padding: 2px 10px 2px 0; white-space: nowrap; }
   .ztab th span { display: inline-block; max-width: 118px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
-  .ztab td { text-align: right; padding: 2px 0 2px 10px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ztab td { text-align: right; padding: 2px 0 2px 10px; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif, ui-monospace, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .ztab thead th, .ztab thead td { font-family: inherit; font-size: 10px; font-weight: 400; color: var(--muted); padding-top: 3px; }
   .ztab th i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid; margin-right: 6px; }
   .ztab th i.ln { width: 10px; height: 3px; border: 0; border-radius: 2px; vertical-align: middle; }
@@ -121,7 +119,7 @@
   .lr { display: grid; grid-template-columns: minmax(96px, 34%) 1fr auto; gap: 10px; align-items: center; padding: 4px 0; font-size: 12.5px; color: var(--ink-2); }
   .lr + .lr { border-top: 1px solid rgba(0,0,0,.05); }
   .lr .lb { background: rgba(255,255,255,.7); height: 11px; }
-  .lr .lv { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; min-width: 118px; }
+  .lr .lv { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; min-width: 118px; }
   .lr .lv small { color: var(--muted); font-size: 10.5px; }
   .lr.strong { color: var(--ink); font-weight: 500; }
   .lr.total { border-top: 1.5px solid var(--ink); margin-top: 3px; padding-top: 6px; font-weight: 600; }
@@ -170,7 +168,7 @@
   details.more .mb p { font-size: 13px; margin: 0 0 8px; }
   details.more table { border-collapse: collapse; width: 100%; font-size: 12.5px; margin: 6px 0; }
   details.more td { padding: 3px 0; border-bottom: 1px solid var(--line-2); }
-  details.more td:last-child { text-align: right; font-family: "IBM Plex Mono", monospace; white-space: nowrap; padding-left: 10px; }
+  details.more td:last-child { text-align: right; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; white-space: nowrap; padding-left: 10px; }
   table.cmp { border-collapse: collapse; width: 100%; font-size: 13px; margin: 10px 0 4px; }
   table.cmp th { text-align: right; font-weight: 500; color: var(--muted); font-size: 11.5px; padding: 3px 0 3px 8px; border-bottom: 1px solid var(--line); }
   table.cmp th:first-child, table.cmp td:first-child { text-align: left; padding-left: 0; }
@@ -209,11 +207,27 @@
     #top .back span { display: none; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .step { transition: none; } }
+
+  /* UPC identity (Airport Building Systems · ESEIAAT): blue bar with the UPC mark */
+  :root { --upc: #016AB4; }
+  body { font-variant-numeric: tabular-nums; }
+  #top { background: var(--upc); border-bottom: 0; color: #fff; backdrop-filter: none; }
+  #top .upc img { height: 30px; width: auto; display: block; }
+  #top .brand { color: #fff; font-weight: 700; }
+  #top .brand span { color: rgba(255,255,255,.8); }
+  #top #where { color: rgba(255,255,255,.85); }
+  #top .back { background: rgba(255,255,255,.14); color: #fff; font-weight: 700; }
+  #top .back:hover { background: rgba(255,255,255,.26); }
+  #top .langs a { color: rgba(255,255,255,.75); }
+  #top .langs a:hover { color: #fff; background: rgba(255,255,255,.16); }
+  #top .langs a.on { color: #fff; font-weight: 700; }
+  #hero h1 { font-weight: 700; }
 </style>
 <script src="../loads/data.js"></script>
 </head>
 <body>
 <header id="top">
+  <a class="upc" href="../"><img src="../assets/upc-white.png" alt="UPC · BarcelonaTech"></a>
   <div class="brand" data-i18n>Systems <span>· thermal loads visualizer</span></div>
   <nav id="dots" aria-label="Chapters"></nav>
   <div id="where"></div>

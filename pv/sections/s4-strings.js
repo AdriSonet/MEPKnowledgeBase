@@ -73,32 +73,45 @@ const S = {
       notes: 'Temperaturas de cálculo: mínima ambiente histórica del lugar (en Barcelona −10 °C es conservador) y célula a 70 °C (ambiente de 40 °C más unos 30 °C de calentamiento a pleno sol).',
     },
     {
-      layout: 'split', title: 'Ficha del inversor: límites duros y límites que recortan',
+      layout: 'split', title: 'Ficha del inversor: qué se suma y con qué se compara',
       cite: 'SMA ' + INV.model + ' · ficha técnica 07/2025',
       fig(F) {
-        F.table(0, 0, 0, ['Tensión de entrada', 'Valor', 'Qué significa'], [
-          ['Tensión máxima', `**${INV.Vmax} V**`, 'no superarla nunca: avería'],
-          ['Rango de tensión MPP', `**${INV.mppMin} – ${INV.mppMax} V**`, 'aquí da toda su potencia'],
-          ['Mínima / de arranque', `${INV.Vmin} / ${INV.Vstart} V`, 'por debajo, se para'],
+        F.table(0, 0, 0, ['Ficha · columna del modelo de 10 kW', 'Entrada A', 'Entrada B'], [
+          ['Tensión máxima', `**${INV.Vmax} V**`, `**${INV.Vmax} V**`],
+          ['Ventana MPP', `${INV.mppMin} – ${INV.mppMax} V`, `${INV.mppMin} – ${INV.mppMax} V`],
+          ['Strings que admite', '**1**', '**2**'],
+          ['Corriente útil máxima', `**${f(INV.IA, 1)} A**`, `**${INV.IB} A**`],
+          ['Corriente de cortocircuito máxima', `**${INV.IscA} A**`, `**${INV.IscB} A**`],
         ], 880, 40);
-        F.table(1, 0, 190, ['Por entrada MPP', 'Entrada A', 'Entrada B', 'Se compara con'], [
-          ['Strings por entrada', '1', '2', 'strings en paralelo'],
-          ['Corriente útil máxima', `**${f(INV.IA, 1)} A**`, `**${INV.IB} A**`, 'I<sub>mp</sub>: si se pasa, recorta'],
-          ['Corriente de cortocircuito máxima', `**${INV.IscA} A**`, `**${INV.IscB} A**`, 'I<sub>sc</sub>: límite duro'],
-          ['Potencia útil máxima', '6 000 W', '12 000 W', 'potencia de sus strings'],
-        ], 880, 40);
-        F.table(2, 0, 420, ['Conjunto', 'Valor', ''], [
-          ['Potencia FV máxima', `**${INV.Pfv} kWp**`, 'suma de módulos conectados'],
-          ['Potencia nominal CA', `**${INV.Pac} kW**`, 'trifásico 3/N/PE 400 V'],
-          ['Corriente máxima de salida', `**${f(INV.Iac, 1)} A**`, 'para el cable y la protección de CA'],
+        // la regla: en serie se suma V, en paralelo se suma I
+        const g1 = F.at(1), y = 296;
+        text(g1, 10, y - 14, 'En serie se suman las **tensiones**', { size: 20, color: UPC });
+        [0, 1, 2].forEach(i => { el(g1, 'rect', { x: 10 + i * 56, y, width: 30, height: 42, rx: 3, fill: PANEL }); if (i) line(g1, 10 + i * 56 - 26, y + 21, 10 + i * 56, y + 21, { color: DCc, w: 3 }); });
+        text(g1, 164, y + 27, `…  _${N} módulos_`, { size: 18 });
+        text(g1, 10, y + 72, `V = ${N} × ${f(VocC, 2)} = **${f(N * VocC, 1)} V**`, { size: 20 });
+        text(g1, 10, y + 100, `I = la de un módulo: **${f(MOD.Imp, 2)} A**`, { size: 20 });
+        const px = 460;
+        text(g1, px, y - 14, 'En paralelo se suman las **corrientes**', { size: 20, color: UPC });
+        [0, 1].forEach(k => { const yy = y + k * 26; el(g1, 'rect', { x: px, y: yy, width: 130, height: 16, rx: 3, fill: PANEL }); line(g1, px + 130, yy + 8, px + 170, yy + 8, { color: DCc, w: 3 }); });
+        line(g1, px + 170, y + 8, px + 170, y + 34, { color: DCc, w: 3 }); line(g1, px + 170, y + 21, px + 210, y + 21, { color: DCc, w: 3 });
+        text(g1, px + 220, y + 27, '_2 strings a una entrada_', { size: 18 });
+        text(g1, px, y + 72, `I = 2 × ${f(MOD.Imp, 2)} = **${f(2 * MOD.Imp, 2)} A**`, { size: 20 });
+        text(g1, px, y + 100, 'V = la de un string', { size: 20 });
+        const c2 = (v, d = 2) => f(v, d);
+        F.table(2, 0, 420, ['Del módulo a la entrada', 'Cuenta', 'Límite de la ficha'], [
+          [`V<sub>oc</sub> en frío · ${N} en serie`, `${N} × ${c2(VocC)} = **${c2(N * VocC, 1)} V**`, `≤ ${INV.Vmax} V ✓`],
+          ['I<sub>mp</sub> · entrada A, 1 string', `1 × ${c2(MOD.Imp)} = **${c2(MOD.Imp)} A**`, `> ${f(INV.IA, 1)} A útil: recorta ⚠`],
+          ['I<sub>mp</sub> · entrada B, 1 string', `1 × ${c2(MOD.Imp)} = **${c2(MOD.Imp)} A**`, `≤ ${INV.IB} A útil ✓`],
+          ['I<sub>sc</sub> · A y B, 1 string', `1 × ${c2(MOD.Isc)} = **${c2(MOD.Isc)} A**`, `≤ ${INV.IscA} A y ≤ ${INV.IscB} A ✓`],
         ], 880, 40);
       },
       steps: [
-        'Primero, la **columna del modelo**: el HE 5 pide 7 kW y en la cubierta caben más de 17, así que tomamos el de **10 kW** y con los strings comprobaremos que encaja. Tres tensiones que no se confunden: la **máxima**, 1 000 V, no se supera nunca; la **ventana MPP**, de 280 a 800 V, es donde da toda la potencia; la de arranque no es la de trabajo.',
-        'Los datos de entrada van **por seguidor MPP**, no por inversor, y aquí las dos entradas no son iguales. Hay dos corrientes: la **útil** se compara con I<sub>mp</sub>, y si se pasa el inversor solo recorta; la **de cortocircuito** se compara con I<sub>sc</sub> y es un límite duro.',
-        'Del lado de alterna, la **corriente máxima de salida**, 15,2 A: con ella se dimensionan el cable y el magnetotérmico, no con la potencia nominal. Y la potencia FV máxima: 15 kWp.',
+        'Primero, la **columna del modelo**: el HE 5 pide 7 kW y en la cubierta caben más de 17, así que tomamos el de **10 kW**. Los límites de entrada van **por seguidor MPP**, no por inversor, y aquí las dos entradas no son iguales.',
+        'La regla para pasar del módulo al inversor: **en serie se suman las tensiones** y la corriente es la de un solo módulo; **en paralelo se suman las corrientes** y la tensión es la de un string. Por eso la entrada B, que admite dos strings, tiene justo el doble de corriente que la A.',
+        'Con eso se comprueba cada límite. La corriente **útil** se compara con I<sub>mp</sub>: si se pasa, como en A, el inversor solo recorta. La de **cortocircuito** se compara con I<sub>sc</sub> y es un límite duro: no se supera nunca.',
+        '¿Y dos strings en B? 2 × 13,48 = **27 A**, más que los 25 A útiles: recortaría. En cortocircuito, 2 × 14,36 = 28,7 A, dentro de los 40 A.',
       ],
-      notes: 'Dos tipos de límite. Tensión máxima y corriente de cortocircuito máxima son límites duros: superarlos puede dañar el equipo y anula la garantía. La corriente útil máxima es un límite de funcionamiento: si el string puede dar más, el inversor se desplaza en la curva y recorta. En la gama, los modelos de 5, 6 y 8 kW tienen 12,5 A en las dos entradas y MPP mínimo de 210, 250 y 330 V.',
+      notes: 'Del lado de alterna: 10 kW, 15,2 A máximos por fase (con ellos se dimensionan el cable y el magnetotérmico) y hasta 15 kWp de módulos. Los 12,5 A por string vienen de módulos de generaciones anteriores; los actuales, de célula grande, dan 13 a 14 A. Dos tipos de límite. Tensión máxima y corriente de cortocircuito máxima son límites duros: superarlos puede dañar el equipo y anula la garantía. La corriente útil máxima es un límite de funcionamiento: si el string puede dar más, el inversor se desplaza en la curva y recorta. En la gama, los modelos de 5, 6 y 8 kW tienen 12,5 A en las dos entradas y MPP mínimo de 210, 250 y 330 V.',
     },
     {
       layout: 'split', title: 'Cuántos módulos caben en un string',

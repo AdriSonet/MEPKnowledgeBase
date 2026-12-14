@@ -147,7 +147,7 @@ function build(spec, sec) {
 const KEEP = [
   'Seis preguntas, en este orden', 'El caso: un bloque de viviendas en Barcelona', 'En nuestro edificio: 7 kW como mínimo',
   'El módulo se inclina para mirar al sol de frente', 'Sombra entre filas: la distancia mínima', 'Diodos de bypass: el módulo son tres zonas',
-  'Ficha del módulo: qué tabla, qué columna, qué número', 'Ficha del inversor: límites duros y límites que recortan',
+  'Ficha del módulo: qué tabla, qué columna, qué número', 'Ficha del inversor: qué se suma y con qué se compara',
   'Cuántos módulos caben en un string', 'Tres maneras de repartir los módulos',
   'Nuestros dos strings: el cálculo pide 4 mm²; ponemos 6', 'Cable de alterna: la corriente sale de la ficha',
   'El esquema unifilar, pieza a pieza', 'Ahora vosotros',

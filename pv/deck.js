@@ -142,11 +142,20 @@ function build(spec, sec) {
   return s;
 }
 
+// Clase de prácticas: 15 diapositivas, sin portadillas de sección. Las demás siguen en las secciones
+// por si hacen falta; para recuperarlas, añadir su título aquí.
+const KEEP = [
+  'Seis preguntas, en este orden', 'El caso: un bloque de viviendas en Barcelona', 'En nuestro edificio: 7 kW como mínimo',
+  'El módulo se inclina para mirar al sol de frente', 'Sombra entre filas: la distancia mínima', 'Diodos de bypass: el módulo son tres zonas',
+  'Ficha del módulo: qué tabla, qué columna, qué número', 'Ficha del inversor: límites duros y límites que recortan',
+  'Cuántos módulos caben en un string', 'Tres maneras de repartir los módulos',
+  'Nuestros dos strings: el cálculo pide 4 mm²; ponemos 6', 'Cable de alterna: la corriente sale de la ficha',
+  'El esquema unifilar, pieza a pieza', 'Ahora vosotros',
+];
 const root = document.querySelector('.reveal .slides');
 const lives = [];
 for (const sec of SECTIONS) {
-  if (sec.n > 0) root.appendChild(build({ layout: 'section', title: sec.name, sub: sec.sub }, sec));
-  for (const spec of sec.slides) {
+  for (const spec of sec.slides.filter(x => x.layout === 'title' || KEEP.includes(x.title))) {
     let node;
     try { node = build(spec, sec); }
     catch (e) { console.error('slide failed:', spec.title, e); node = build({ title: spec.title, html: `<p class="err">Esta diapositiva no se ha podido dibujar: ${e.message}</p>` }, sec); }

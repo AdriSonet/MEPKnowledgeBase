@@ -9,37 +9,37 @@ const nMaxV = Math.floor(INV.Vmax / VocC), nMaxM = Math.floor(INV.mppMax / VmpC)
 const kWp = n => n * MOD.P / 1000;
 const tx = s => s.replace(',', '{,}');
 
+const B = t => tr(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
 const S = {
   n: 4, name: 'Módulos, inversor y strings',
   sub: 'Cuántos módulos van en serie y a qué entrada del inversor.',
   slides: [
     {
-      layout: 'split', title: 'La ficha del módulo: qué números hacen falta',
-      cite: 'JA Solar ' + MOD.model + ' · condiciones STC: 1 000 W/m², célula a 25 °C',
+      layout: 'split', title: 'Ficha del módulo: qué tabla, qué columna, qué número',
+      cite: 'JA Solar ' + MOD.model + ' · tabla de parámetros eléctricos en STC',
       fig(F) {
-        F.table(0, 0, 0, ['En STC', 'Valor', 'Para qué se usa'], [
-          ['Potencia máxima P_{máx}', `**${MOD.P} Wp**`, 'potencia de la instalación, HE 5'],
-          ['Tensión de circuito abierto V_{oc}', `**${f(MOD.Voc, 2)} V**`, 'tensión máxima del string (en frío)'],
-          ['Tensión a máxima potencia V_{mp}', `**${f(MOD.Vmp, 2)} V**`, 'ventana MPP del inversor'],
-          ['Corriente de cortocircuito I_{sc}', `**${f(MOD.Isc, 2)} A**`, 'cables, protecciones, límite del inversor'],
-          ['Corriente a máxima potencia I_{mp}', `**${f(MOD.Imp, 2)} A**`, 'caída de tensión, entrada del inversor'],
-        ].map(r => [r[0].replace(/_\{([^}]+)\}/, (m, s) => `<sub>${s}</sub>`), r[1], r[2]]), 880, 44);
-        F.table(1, 0, 290, ['Con la temperatura', 'Coeficiente', ''], [
-          ['Tensión V<sub>oc</sub>', `**${f(MOD.bVoc, 2)} %/°C**`, 'en frío la tensión sube'],
-          ['Potencia P<sub>máx</sub>', `**${f(MOD.gP, 2)} %/°C**`, 'en caliente se pierde potencia'],
-          ['Corriente I<sub>sc</sub>', `**+${f(MOD.aIsc, 3)} %/°C**`, 'casi no cambia'],
-        ], 880, 44);
-        F.table(2, 0, 500, ['Otros', 'Valor', ''], [
-          ['Fusible máximo en serie', `**${MOD.fuse} A**`, 'strings en paralelo'],
-          ['Tensión máxima de sistema', '**1 500 V**', 'aislamiento del módulo'],
-        ], 880, 44);
+        F.table(0, 0, 0, ['Tabla STC · columna 625', 'Valor', 'Para qué se usa'], [
+          ['Potencia máxima P<sub>máx</sub>', `**${MOD.P} Wp**`, 'potencia pico de la instalación, HE 5'],
+          ['Tensión de circuito abierto V<sub>oc</sub>', `**${f(MOD.Voc, 2)} V**`, 'tensión máxima del string, **en frío**'],
+          ['Tensión a máxima potencia V<sub>mp</sub>', `**${f(MOD.Vmp, 2)} V**`, 'ventana MPP del inversor, **en caliente**'],
+          ['Corriente de cortocircuito I<sub>sc</sub>', `**${f(MOD.Isc, 2)} A**`, 'cables y protecciones (× 1,25)'],
+          ['Corriente a máxima potencia I<sub>mp</sub>', `**${f(MOD.Imp, 2)} A**`, 'caída de tensión, corriente útil del inversor'],
+        ], 880, 40);
+        F.table(2, 0, 258, ['Coeficientes de temperatura', 'Valor', 'Corrige'], [
+          ['β, de V<sub>oc</sub>', `**${f(MOD.bVoc, 2)} %/°C**`, 'la tensión de circuito abierto'],
+          ['γ, de P<sub>máx</sub>', `**${f(MOD.gP, 2)} %/°C**`, 'la potencia (**no** la tensión)'],
+        ], 880, 40);
+        const c = (v, d = 2) => f(v, d).replace(',', '{,}');
+        F.formula(3, 0, 400, 880, `V_{oc}(${T.min}\\,{}^\\circ\\text{C}) = ${c(MOD.Voc)}\\cdot\\left[1 - \\dfrac{${c(-MOD.bVoc)}}{100}\\cdot(${T.min} - 25)\\right] = \\mathbf{${c(vT(MOD.Voc, MOD.bVoc, T.min))}\\ V}`, [], 112);
+        F.formula(3, 0, 514, 880, `V_{mp}(${T.max}\\,{}^\\circ\\text{C}) = ${c(MOD.Vmp)}\\cdot\\left[1 - \\dfrac{${c(-MOD.gVmp, 3)}}{100}\\cdot(${T.max} - 25)\\right] = \\mathbf{${c(vT(MOD.Vmp, MOD.gVmp, T.max))}\\ V}`, [], 112);
       },
       steps: [
-        'De la ficha del módulo hacen falta **cinco números eléctricos**, todos medidos en condiciones estándar: 1 000 W/m² y la célula a 25 °C.',
-        'Y los **coeficientes de temperatura**, porque el módulo casi nunca está a 25 °C. El importante es el de la tensión.',
-        'Dos límites más: el **fusible máximo** que admite el módulo y su tensión máxima de sistema.',
+        'Una ficha trae varias tablas y varias potencias de la misma serie. La buena es la tabla **STC** (1 000 W/m², célula a 25 °C) y la columna de **nuestro modelo**. La tabla NOCT o NMOT da valores más bajos: no sirve para dimensionar.',
+        'Cinco números, y cada uno tiene su uso. Con las **tensiones** se cuentan los módulos en serie; con **I<sub>sc</sub>**, cables y protecciones; con **I<sub>mp</sub>**, la caída de tensión.',
+        'Los **coeficientes de temperatura**: cada magnitud tiene el suyo. El error típico es corregir la tensión con el de la potencia. La corriente apenas cambia.',
+        'Se corrige a la temperatura **de la célula**, no del aire: −10 °C en un amanecer de invierno, 70 °C a pleno sol de verano. Salen los dos valores que usaremos: **60,54 V** en frío y **39,15 V** en caliente.',
       ],
-      notes: 'La ficha no da el coeficiente de Vmp: se toma el de la potencia menos el de la corriente, −0,30 − 0,046 = −0,346 %/°C. El módulo es bifacial: con un 10 % de luz por detrás la corriente sube a 15,5 A; sobre una cubierta oscura la ganancia real es bastante menor.',
+      notes: 'La ficha no da el coeficiente de Vmp: se toma el de la potencia menos el de la corriente, −0,30 − 0,046 = −0,346 %/°C. Si el módulo es bifacial, la ficha trae además una tabla con ganancia trasera: solo se usa si el suelo refleja de verdad; sobre una cubierta oscura se trabaja con la frontal. Fusible máximo en serie: 30 A (solo importa con tres o más strings en paralelo). Célula a 70 °C: ambiente de 40 °C más unos 30 °C de calentamiento.',
     },
     {
       layout: 'split', title: 'La tensión del módulo baja con el calor',
@@ -73,7 +73,7 @@ const S = {
       notes: 'Temperaturas de cálculo: mínima ambiente histórica del lugar (en Barcelona −10 °C es conservador) y célula a 70 °C (ambiente de 40 °C más unos 30 °C de calentamiento a pleno sol).',
     },
     {
-      layout: 'split', title: 'La ficha del inversor: límites que no se pasan y límites que recortan',
+      layout: 'split', title: 'Ficha del inversor: límites duros y límites que recortan',
       cite: 'SMA ' + INV.model + ' · ficha técnica 07/2025',
       fig(F) {
         F.table(0, 0, 0, ['Tensión de entrada', 'Valor', 'Qué significa'], [
@@ -81,11 +81,11 @@ const S = {
           ['Rango de tensión MPP', `**${INV.mppMin} – ${INV.mppMax} V**`, 'aquí da toda su potencia'],
           ['Mínima / de arranque', `${INV.Vmin} / ${INV.Vstart} V`, 'por debajo, se para'],
         ], 880, 40);
-        F.table(1, 0, 190, ['Corriente y potencia de entrada', 'Entrada A', 'Entrada B'], [
-          ['Strings por entrada', '1', '2'],
-          ['Corriente útil máxima', `**${f(INV.IA, 1)} A**`, `**${INV.IB} A**`],
-          ['Corriente de cortocircuito máxima', `**${INV.IscA} A**`, `**${INV.IscB} A**`],
-          ['Potencia útil máxima', '6 000 W', '12 000 W'],
+        F.table(1, 0, 190, ['Por entrada MPP', 'Entrada A', 'Entrada B', 'Se compara con'], [
+          ['Strings por entrada', '1', '2', 'strings en paralelo'],
+          ['Corriente útil máxima', `**${f(INV.IA, 1)} A**`, `**${INV.IB} A**`, 'I<sub>mp</sub>: si se pasa, recorta'],
+          ['Corriente de cortocircuito máxima', `**${INV.IscA} A**`, `**${INV.IscB} A**`, 'I<sub>sc</sub>: límite duro'],
+          ['Potencia útil máxima', '6 000 W', '12 000 W', 'potencia de sus strings'],
         ], 880, 40);
         F.table(2, 0, 420, ['Conjunto', 'Valor', ''], [
           ['Potencia FV máxima', `**${INV.Pfv} kWp**`, 'suma de módulos conectados'],
@@ -94,9 +94,9 @@ const S = {
         ], 880, 40);
       },
       steps: [
-        '¿Qué modelo de la gama? El HE 5 pide 7 kW y en la cubierta caben más de 17: apuntamos a unos 10 kW y tomamos **el mayor, el de 10 kW**; con los strings comprobaremos que encaja. De su ficha, primero las **tensiones**: 1 000 V como límite de seguridad y una ventana de 280 a 800 V donde trabaja a plena potencia.',
-        'Tiene **dos entradas con seguidor MPP independiente**, y no son iguales: la A admite un string y 12,5 A; la B, dos strings y 25 A.',
-        'Y los datos de conjunto: hasta **15 kWp** de módulos para **10 kW** de salida, con 15,2 A por fase.',
+        'Primero, la **columna del modelo**: el HE 5 pide 7 kW y en la cubierta caben más de 17, así que tomamos el de **10 kW** y con los strings comprobaremos que encaja. Tres tensiones que no se confunden: la **máxima**, 1 000 V, no se supera nunca; la **ventana MPP**, de 280 a 800 V, es donde da toda la potencia; la de arranque no es la de trabajo.',
+        'Los datos de entrada van **por seguidor MPP**, no por inversor, y aquí las dos entradas no son iguales. Hay dos corrientes: la **útil** se compara con I<sub>mp</sub>, y si se pasa el inversor solo recorta; la **de cortocircuito** se compara con I<sub>sc</sub> y es un límite duro.',
+        'Del lado de alterna, la **corriente máxima de salida**, 15,2 A: con ella se dimensionan el cable y el magnetotérmico, no con la potencia nominal. Y la potencia FV máxima: 15 kWp.',
       ],
       notes: 'Dos tipos de límite. Tensión máxima y corriente de cortocircuito máxima son límites duros: superarlos puede dañar el equipo y anula la garantía. La corriente útil máxima es un límite de funcionamiento: si el string puede dar más, el inversor se desplaza en la curva y recorta. En la gama, los modelos de 5, 6 y 8 kW tienen 12,5 A en las dos entradas y MPP mínimo de 210, 250 y 330 V.',
     },

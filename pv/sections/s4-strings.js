@@ -1,4 +1,6 @@
 // 4 · Strings: fichas del módulo y del inversor, número de módulos en serie y reparto entre entradas
+import { tr, trTex } from '../lib/i18n.js';
+import { roofSlides } from './s2-sol.js';
 import { C, el, text, box, line, path, circle, poly } from '../lib/svg.js';
 import { UPC, SUN, PANEL, OK, WARN, DCc, ACc, MOD, INV, T, N, NSTR, vT, f, pvSym, inverter } from '../lib/pv.js';
 
@@ -7,7 +9,7 @@ const nMaxV = Math.floor(INV.Vmax / VocC), nMaxM = Math.floor(INV.mppMax / VmpC)
 const kWp = n => n * MOD.P / 1000;
 const tx = s => s.replace(',', '{,}');
 
-export default {
+const S = {
   n: 4, name: 'Módulos, inversor y strings',
   sub: 'Cuántos módulos van en serie y a qué entrada del inversor.',
   slides: [
@@ -133,8 +135,8 @@ export default {
         const row = (n, s) => { const p = kWp(n * s), v = n * VmpH, iB = Math.max(1, s - 1) * MOD.Imp; return { p, v, iB, r: p / INV.Pac }; };
         const a = row(7, 3), b = row(8, 3), c = row(N, NSTR);
         const cg = '<colgroup><col style="width:36%"><col style="width:11%"><col style="width:19%"><col style="width:14%"><col style="width:12%"><col style="width:8%"></colgroup>';
-        const b2 = t => t.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
-        const tbl = (i, y, cells, head) => F.html(i, 0, y, 880, head ? 96 : 56, `<table style="table-layout:fixed">${cg}${head ? '<tr style="height:40px">' + head.map(h => `<th>${h}</th>`).join('') + '</tr>' : ''}<tr style="height:50px">${cells.map(c => `<td>${b2(c)}</td>`).join('')}</tr></table>`, 'fo-states');
+        const b2 = t => tr(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+        const tbl = (i, y, cells, head) => F.html(i, 0, y, 880, head ? 96 : 56, `<table style="table-layout:fixed">${cg}${head ? '<tr style="height:40px">' + head.map(h => `<th>${tr(h)}</th>`).join('') + '</tr>' : ''}<tr style="height:50px">${cells.map(c => `<td>${b2(c)}</td>`).join('')}</tr></table>`, 'fo-states');
         tbl(0, 0, ['**3 × 7** · A: 7 · B: 7 + 7', f(a.p, 2), `${f(a.v, 0)} V **✗**`, `${f(a.iB, 1)} A **⚠**`, f(a.r, 2), '**✗**'], ['Reparto', 'kWp', 'V<sub>mp</sub> a 70 °C', 'I en B', 'CC/CA', '']);
         tbl(1, 104, ['**3 × 8** · A: 8 · B: 8 + 8', f(b.p, 2), `${f(b.v, 0)} V ✓`, `${f(b.iB, 1)} A **⚠**`, `${f(b.r, 2)} **⚠**`, '**⚠**']);
         tbl(2, 168, [`**2 × ${N}** · A: ${N} · B: ${N}`, `**${f(c.p, 2)}**`, `${f(c.v, 0)} V ✓`, `${f(MOD.Imp, 1)} A ✓`, `${f(c.r, 2)} ✓`, '**✓**']);
@@ -187,3 +189,6 @@ export default {
     },
   ],
 };
+
+S.slides.push(...roofSlides);
+export default S;

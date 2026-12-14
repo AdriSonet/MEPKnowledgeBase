@@ -1,4 +1,5 @@
 // 3 · Sombras: células en serie, diodos de bypass, media célula y la curva con dos picos
+import { shadeSlides } from './s2-sol.js';
 import { C, el, text, box, line, path, circle, poly } from '../lib/svg.js';
 import { UPC, SUN, PANEL, CELL, OK, WARN, DCc, SHADE, MOD, N, moduleFront, f } from '../lib/pv.js';
 
@@ -22,9 +23,9 @@ function pv(k) {
   return pts.sort((p, q) => p[0] - q[0]);
 }
 
-export default {
+const S = {
   n: 3, name: 'Sombras y bypass',
-  sub: 'Por qué una sombra pequeña puede costar mucho, y cómo se defiende el módulo.',
+  sub: 'Cuánto se separan las filas según la latitud, y cómo se defiende el módulo de una sombra.',
   slides: [
     {
       layout: 'split', title: 'Células en serie: manda la más débil',
@@ -89,7 +90,7 @@ export default {
         text(g3, 635, 524, 'el módulo da **2/3** de su tensión y de su potencia', { size: 21, anchor: 'middle', color: UPC });
       },
       steps: [
-        'Nuestro módulo tiene **156 medias células**, en 6 columnas de 26.',
+        'Las células van **en serie**: la que recibe menos sol limita la corriente de todas. Nuestro módulo tiene **156 medias células**, en 6 columnas de 26.',
         'Por dentro está dividido en **tres zonas** de dos columnas, a lo largo del lado largo. Cada zona tiene un **diodo de bypass** en paralelo, en la caja de conexiones.',
         'Si una hoja tapa una célula, el diodo de esa zona conduce y la corriente del string **la rodea**.',
         'Se pierde un tercio del módulo, no el string entero, y la célula sombreada deja de calentarse.',
@@ -182,3 +183,8 @@ export default {
     },
   ],
 };
+
+// Cuatro diapositivas de sombras: separación entre filas (2) y bypass (2).
+const KEEP = ['Diodos de bypass: el módulo son tres zonas', 'Vertical u horizontal: depende de por dónde entra la sombra'];
+S.slides = [...shadeSlides, ...S.slides.filter(x => KEEP.includes(x.title))];
+export default S;

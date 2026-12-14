@@ -95,8 +95,8 @@ export default {
       steps: [
         'Una instalación fotovoltaica conectada a red, entera: **módulos en la cubierta, inversor, un cuadro de protección y el cuadro del edificio**, donde la generación se junta con los consumos y con la red.',
         'Primero, la **norma**: el Código Técnico dice cuánta potencia hay que poner como mínimo.',
-        'Después, la **geometría**: la inclinación y la separación entre filas salen de la posición del sol, y esta, de la latitud.',
-        'Las **sombras** importan más de lo que parece: una célula tapada frena a todas las que van en serie con ella.',
+        'Después, el **sol**: la inclinación de los módulos sale de su posición, y esta, de la latitud.',
+        'Las **sombras**: cuánto hay que separar las filas, y por qué una célula tapada frena a todas las que van en serie con ella.',
         'Con el módulo y el inversor elegidos, se decide **cuántos módulos van en cada string** y a qué entrada.',
         'Luego, **secciones de cable y protecciones**, en continua y en alterna.',
         'Y al final todo se junta en un dibujo: el **esquema unifilar**.',

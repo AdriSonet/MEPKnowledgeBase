@@ -8,7 +8,7 @@ Interactive teaching material for **Airport Building Systems** (ESEIAAT, Univers
 | Systems | `systems/` | Scrolling page: coils, air handling unit, heat recovery, with a live psychrometric chart |
 | Psychrometrics and HVAC systems | `hvac/` | Reveal.js class, 2 hours, 76 slides |
 | Indoor low-voltage distribution (REBT) | `rebt/` | Reveal.js class, 45 slides |
-| Grid-connected photovoltaics | `pv/` | Reveal.js practical, 35 slides, Spanish only for now (CTE DB-HE 5, REBT ITC-BT-40, IDAE); its case is a housing block in Barcelona |
+| Grid-connected photovoltaics | `pv/` | Reveal.js practical, 32 slides (CTE DB-HE 5, REBT ITC-BT-40, IDAE); its case is a housing block in Barcelona |
 | Cold water and domestic hot water | `dhw/` | Reveal.js class, 1 hour, 37 slides |
 | Fire protection and drainage | `fire/` | Reveal.js class, 44 slides (CTE DB SI, RIPCI, UNE-EN 12845, CTE DB HS 5) |
 
@@ -28,7 +28,7 @@ Then go to <http://localhost:5181/>. Three.js, Reveal.js, KaTeX and the fonts lo
 
 Every module follows the same rule: `?lang=es|ca|en` in the address, else the last language chosen on any module (kept in `localStorage` as `mep-lang`), else the browser language, else Spanish. Each page has an ES / CA / EN picker.
 
-The HVAC material (`loads/`, `systems/`, `hvac/`) is written in English and translated to Spanish and Catalan; the REBT and water classes are written in Spanish and translated to Catalan and English. Translations are tables next to each module (`i18n/` folders, `loads/i18n.js`). Adding `&i18ncheck` to the address of the HVAC modules lists at the end of the page any text that has no translation.
+The HVAC material (`loads/`, `systems/`, `hvac/`) is written in English and translated to Spanish and Catalan; the REBT, photovoltaics and water classes are written in Spanish and translated to Catalan and English. Translations are tables next to each module (`i18n/` folders, `loads/i18n.js`). Adding `&i18ncheck` to the address of the HVAC modules lists at the end of the page any text that has no translation.
 
 ## Thermal loads of a room (`loads/`)
 

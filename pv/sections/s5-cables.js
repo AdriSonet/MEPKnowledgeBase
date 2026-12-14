@@ -1,4 +1,5 @@
 // 5 · Cables y protecciones, en continua y en alterna
+import { tr, trTex } from '../lib/i18n.js';
 import { C, el, text, box, line, path, circle } from '../lib/svg.js';
 import { UPC, PANEL, OK, WARN, DCc, ACc, MOD, INV, N, RHO90, f, pvSym, inverter, breaker, rcd, isolator, fuse, spd, earth } from '../lib/pv.js';
 
@@ -44,11 +45,11 @@ export default {
     {
       layout: 'split', title: 'Nuestros dos strings: el cálculo pide 4 mm²; ponemos 6',
       fig(F) {
-        const r = L => [`${L} m`, `${f(Ib, 2)} A`, `${f(sMin(L), 2)} → ${sMin(L) > 2.5 ? 4 : 2.5} mm²`, `**${SDC} mm²**`, `${IZDC} A ✓`, `**${f(duDC(L), 2)} %** ✓`];
+        const r = L => [`${L} m`, `${f(Ib, 2)} A`, `${f(sMin(L), 2)} → ${sMin(L) > 2.5 ? "4" : "2,5"} mm²`, `**${SDC} mm²**`, `${IZDC} A ✓`, `**${f(duDC(L), 2)} %** ✓`];
         const a = r(LEN.A), b = r(LEN.B), names = ['Longitud hasta el inversor', 'I_b = 1,25 · I_sc', 'Sección mínima por ΔU → normalizada', 'Sección adoptada', 'I_z (cable solar al aire)', 'Caída de tensión'];
         const rowsT = names.map((n, i) => [n.replace(/_(\w+)/g, '<sub>$1</sub>'), a[i], b[i]]);
         const cg = '<colgroup><col style="width:46%"><col style="width:27%"><col style="width:27%"></colgroup>';
-        const b2 = t => t.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+        const b2 = t => tr(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
         const tbl = (i, y, rws, head) => F.html(i, 0, y, 880, rws.length * 46 + (head ? 46 : 6), `<table style="table-layout:fixed">${cg}${head ? '<tr style="height:40px"><th></th><th>String A</th><th>String B</th></tr>' : ''}${rws.map(r => `<tr style="height:46px">${r.map(c => `<td>${b2(c)}</td>`).join('')}</tr>`).join('')}</table>`, 'fo-states');
         tbl(0, 0, rowsT.slice(0, 2), true); tbl(1, 142, rowsT.slice(2, 4)); tbl(2, 238, rowsT.slice(4));
         F.formula(1, 0, 350, 880, tx(`S_B \\ge \\dfrac{2\\cdot ${LEN.B}\\cdot ${f(MOD.Imp, 2)}\\cdot ${f(RHO90, 4)}}{0,015\\cdot ${f(Vs, 0)}} = ${f(sMin(LEN.B), 2)}\\ \\text{mm}^2`), [], 100);

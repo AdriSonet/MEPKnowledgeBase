@@ -1,4 +1,5 @@
 // 2 · El sol y la geometría: altura solar, inclinación, latitud y separación entre filas
+import { tr, trTex } from '../lib/i18n.js';
 import { C, el, text, box, line, path, circle, poly } from '../lib/svg.js';
 import { UPC, SUN, SUNBG, PANEL, OK, WARN, DCc, MOD, SITE, sun, panelSide, arc, rad, noonElev, kIDAE, lossIDAE, rows, f } from '../lib/pv.js';
 
@@ -6,6 +7,8 @@ const idae = 'IDAE · Pliego de Condiciones Técnicas de instalaciones conectada
 const LAT = SITE.lat;
 const E = { inv: noonElev(LAT, -23.45), eq: noonElev(LAT, 0), ver: noonElev(LAT, 23.45) };
 const R30 = rows(30, LAT);
+// las estructuras son piezas estándar: la inclinación se redondea a múltiplos de 5°
+const B5 = lat => Math.round((lat - 10) / 5) * 5;
 // haz de rayos que llega a un módulo de canto
 function rays(g, x, y, len, beta, elev, n = 4, L = 150, color = SUN) {
   for (let i = 0; i < n; i++) {
@@ -14,9 +17,9 @@ function rays(g, x, y, len, beta, elev, n = 4, L = 150, color = SUN) {
   }
 }
 
-export default {
-  n: 2, name: 'El sol y la geometría',
-  sub: 'Por qué los módulos se inclinan y se separan, y por qué depende de la latitud.',
+const S = {
+  n: 2, name: 'El sol y la inclinación',
+  sub: 'Por qué los módulos se inclinan, y por qué el ángulo depende de la latitud.',
   slides: [
     {
       layout: 'wide', title: 'El sol de mediodía sube y baja con las estaciones',
@@ -38,7 +41,7 @@ export default {
           text(g, x - 36, y - 26, `${name} · **${f(e, 0)}°**`, { size: 20, color: col, anchor: 'end' });
         });
         F.formula(4, 1050, 20, 440, '\\gamma_s = 90^\\circ - \\varphi + \\delta', [['\\gamma_s', 'altura del sol a mediodía'], ['\\varphi', 'latitud del lugar'], ['\\delta', 'declinación: de −23,45° (dic.) a +23,45° (jun.)']], 250);
-        F.table(5, 1050, 300, ['A mediodía', 'δ', 'γ_s'], [['Invierno', '−23,45°', `**${f(E.inv, 1)}°**`], ['Equinoccios', '0°', `**${f(E.eq, 1)}°**`], ['Verano', '+23,45°', `**${f(E.ver, 1)}°**`]], 440, 40);
+        F.table(5, 1050, 300, ['A mediodía', 'δ', 'γ<sub>s</sub>'], [['Invierno', '−23,45°', `**${f(E.inv, 1)}°**`], ['Equinoccios', '0°', `**${f(E.eq, 1)}°**`], ['Verano', '+23,45°', `**${f(E.ver, 1)}°**`]], 440, 40);
       },
       steps: [
         'Miramos hacia el oeste desde Barcelona: el sur queda a la izquierda. A mediodía el sol está siempre **sobre el sur**; lo que cambia es **a qué altura**.',
@@ -65,19 +68,19 @@ export default {
         rays(g1, 640, gy, 200, b, E.inv, 4, 170);
         text(g1, 680, gy + 36, `inclinado ${f(b, 0)}°: perpendicular`, { size: 19, anchor: 'middle', color: C.muted });
         text(g1, 680, gy + 66, 'capta el **100 %**', { size: 21, anchor: 'middle', color: OK });
-        F.table(2, 0, 360, ['Para mirar al sol de mediodía', 'Sol', 'Inclinación β = 90° − γ_s'], [
+        F.table(2, 0, 360, ['Para mirar al sol de mediodía', 'Sol', 'Inclinación β = 90° − γ<sub>s</sub>'], [
           ['Invierno', `${f(E.inv, 0)}°`, `**${f(90 - E.inv, 0)}°**`], ['Equinoccios', `${f(E.eq, 0)}°`, `**${f(90 - E.eq, 0)}°** (= latitud)`], ['Verano', `${f(E.ver, 0)}°`, `**${f(90 - E.ver, 0)}°**`],
         ], 880, 38);
         const g3 = F.at(3);
         el(g3, 'rect', { x: 0, y: 540, width: 880, height: 84, rx: 12, fill: '#e6f0f8', stroke: UPC, 'stroke-width': 2.4 });
-        text(g3, 440, 576, `Óptimo anual para vender o autoconsumir todo el año: **β ≈ φ − 10° = ${f(LAT - 10, 0)}°**`, { size: 22, anchor: 'middle', color: UPC });
+        text(g3, 440, 576, `Óptimo anual: β ≈ φ − 10° = ${f(LAT - 10, 0)}° → se monta a **${B5(LAT)}°** (estructuras de 5 en 5°)`, { size: 22, anchor: 'middle', color: UPC });
         text(g3, 440, 606, 'algo más tumbado que la latitud, porque en verano hay muchas más horas de sol', { size: 17, anchor: 'middle', color: C.muted });
       },
       steps: [
         'La potencia que capta un módulo depende de **cuánto haz de sol intercepta**. Tumbado, en invierno, solo el 42 %.',
         'Si se inclina hasta quedar **perpendicular a los rayos**, lo intercepta todo.',
         'Pero esa inclinación cambia cada día: **65° en invierno, 18° en verano**. En los equinoccios coincide con la latitud.',
-        'Para un módulo fijo se toma un compromiso. El IDAE lo fija en la **latitud menos 10°**: unos 31° en Barcelona.',
+        'Para un módulo fijo se toma un compromiso. El IDAE lo fija en la **latitud menos 10°**: unos 31° en Barcelona. Las estructuras se fabrican con ángulos **de 5 en 5°**, así que se monta a **30°**.',
       ],
       notes: 'Para instalaciones aisladas con consumo de invierno el óptimo es φ + 10°; para consumos de verano (riego, climatización), φ − 20°. PVGIS da el óptimo con datos reales de radiación; para Barcelona, entre 35° y 38°.',
     },
@@ -95,14 +98,14 @@ export default {
         poly(g0, curve(0), { color: UPC, w: 4 });
         text(g0, X(67), Y(13.6), '**sur** (α = 0°)', { size: 18, color: UPC });
         const g1 = F.at(1);
-        [[LAT - 10, 0, -16, 'middle'], [15, 14, -12, 'start'], [10, -12, 26, 'end']].forEach(([b, dx, dy, an]) => { circle(g1, X(b), Y(lossIDAE(b, LAT)), 7, { fill: '#fff', stroke: UPC, 'stroke-width': 3 }); text(g1, X(b) + dx, Y(lossIDAE(b, LAT)) + dy, `${f(b, 0)}°: **${f(lossIDAE(b, LAT), 1)} %**`, { size: 17, anchor: an, color: UPC }); });
+        [[B5(LAT), 0, -16, 'middle'], [15, 14, -12, 'start'], [10, -12, 26, 'end']].forEach(([b, dx, dy, an]) => { circle(g1, X(b), Y(lossIDAE(b, LAT)), 7, { fill: '#fff', stroke: UPC, 'stroke-width': 3 }); text(g1, X(b) + dx, Y(lossIDAE(b, LAT)) + dy, `${f(b, 0)}°: **${f(lossIDAE(b, LAT), 1)} %**`, { size: 17, anchor: an, color: UPC }); });
         const g2 = F.at(2);
         poly(g2, curve(45, 16), { color: WARN, w: 4 });
         text(g2, X(68) - 14, Y(lossIDAE(68, LAT, 45)), '**sureste o suroeste** (α = 45°)', { size: 18, color: WARN, anchor: 'end' });
         const g3 = F.at(3);
         line(g3, x0, Y(10), x1, Y(10), { color: DCc, w: 2, dash: '8 6' });
         text(g3, x1, Y(10) + 22, 'límite IDAE, caso general: 10 %', { size: 16, anchor: 'end', color: DCc });
-        F.html(4, 0, 548, 880, 90, '<div class="note-box" style="text-align:center">$\\text{Pérdidas}\\,(\\%) = 100\\cdot\\left[1{,}2\\cdot10^{-4}\\,(\\beta-\\varphi+10)^2 + 3{,}5\\cdot10^{-5}\\,\\alpha^2\\right]$ &nbsp; (β &gt; 15°)</div>'.replace(/\$([^$]+)\$/, (_, m) => window.katex ? katex.renderToString(m, { throwOnError: false }) : m));
+        F.html(4, 0, 548, 880, 90, '<div class="note-box" style="text-align:center">$\\text{Pérdidas}\\,(\\%) = 100\\cdot\\left[1{,}2\\cdot10^{-4}\\,(\\beta-\\varphi+10)^2 + 3{,}5\\cdot10^{-5}\\,\\alpha^2\\right]$ &nbsp; (β &gt; 15°)</div>'.replace(/\$([^$]+)\$/, (_, m) => window.katex ? katex.renderToString(trTex(m), { throwOnError: false }) : m));
       },
       steps: [
         'El Pliego del IDAE da una fórmula para las pérdidas por inclinación. Es una **parábola muy plana** alrededor del óptimo.',
@@ -120,7 +123,7 @@ export default {
         const gy = 330, h = 84;
         const sites = [['Barcelona', 41.4, 520, 0], ['Sevilla', 37.4, 30, 1], ['París', 48.9, 1010, 2]];
         sites.forEach(([name, lat, x, st]) => {
-          const g = F.at(st), beta = lat - 10, len = h / Math.sin(rad(beta)), k = kIDAE(lat), d = k * h;
+          const g = F.at(st), beta = B5(lat), len = h / Math.sin(rad(beta)), k = kIDAE(lat), d = k * h;
           line(g, x, gy, x + 470, gy, { color: C.ink2, w: 2 });
           const [tx, ty] = panelSide(g, x + 10, gy, len, beta, { ground: gy, leg: false });
           line(g, tx, ty, tx, gy, { color: C.muted, w: 2, dash: '4 4' });
@@ -132,7 +135,7 @@ export default {
           text(g, x + 10, 50, `**${name}**`, { size: 28, color: UPC });
           text(g, x + 10, 82, `latitud ${f(lat, 1)}° N`, { size: 19, color: C.muted });
           text(g, x + 10, 420, `sol de mediodía en invierno: **${f(noonElev(lat, -23.45), 0)}°**`, { size: 19, color: C.ink2 });
-          text(g, x + 10, 450, `inclinación óptima φ − 10°: **${f(beta, 0)}°**`, { size: 19, color: C.ink2 });
+          text(g, x + 10, 450, `φ − 10° = ${f(lat - 10, 0)}° → se monta a **${beta}°**`, { size: 19, color: C.ink2 });
           text(g, x + 10, 480, `ángulo de cálculo 61° − φ: **${f(61 - lat, 1)}°**`, { size: 19, color: C.ink2 });
         });
       },
@@ -141,7 +144,7 @@ export default {
         'En Sevilla, cuatro grados más al sur, el sol de invierno está más alto: **2,3 veces**. Es el 2,27 del ejemplo de los apuntes.',
         'En París el sol de diciembre no pasa de 18°: la separación sube a **4,7 veces**. Más al norte, las filas inclinadas dejan de tener sentido y los módulos se tumban.',
       ],
-      notes: 'En las tres figuras h es la misma (84 px) y la inclinación es la óptima de cada sitio. Cuanto mayor es la latitud, más inclinado el módulo (más h para la misma longitud) y además más larga la sombra: los dos efectos se suman.',
+      notes: 'En las tres figuras h es la misma (84 px) y la inclinación es la óptima de cada sitio redondeada a 5°. Cuanto mayor es la latitud, más inclinado el módulo (más h para la misma longitud) y además más larga la sombra: los dos efectos se suman.',
     },
     {
       layout: 'split', title: 'Sombra entre filas: la distancia mínima',
@@ -209,19 +212,19 @@ export default {
     {
       layout: 'split', title: 'Más tumbado, más potencia por metro de cubierta',
       fig(F) {
-        const R = [10, 15, 20, 30, 35].map(b => { const r = rows(b, LAT); return [b, r, MOD.P / (MOD.W * r.pitch), lossIDAE(b, LAT)]; });
-        F.table(0, 0, 0, ['β', 'h', 'd', 'paso', 'Wp por m² de cubierta', 'pérdidas'], R.map(([b, r, w, p]) => [`**${b}°**`, `${f(r.h, 2)} m`, `${f(r.d, 2)} m`, `${f(r.pitch, 2)} m`, `**${f(w, 0)}**`, `${f(p, 1)} %`]), 880, 44);
+        const R = [10, 15, 20, 25, 30, 35].map(b => { const r = rows(b, LAT); return [b, r, MOD.P / (MOD.W * r.pitch), lossIDAE(b, LAT)]; });
+        F.table(0, 0, 0, ['β', 'h', 'd', 'paso', 'Wp por m² de cubierta', 'pérdidas'], R.map(([b, r, w, p]) => [`**${b}°**`, `${f(r.h, 2)} m`, `${f(r.d, 2)} m`, `${f(r.pitch, 2)} m`, `**${f(w, 0)}**`, `${f(p, 1)} %`]), 880, 40);
         const g1 = F.at(1), x0 = 60, y0 = 560, mx = 150;
         R.forEach(([b, r, w, p], i) => {
-          const x = x0 + i * 165, hh = w / mx * 220;
+          const x = x0 + i * 130, hh = w / mx * 220;
           el(g1, 'rect', { x, y: y0 - hh, width: 90, height: hh, rx: 5, fill: b === 30 ? UPC : '#9fbfdc' });
           text(g1, x + 45, y0 - hh - 10, f(w, 0), { size: 20, weight: 600, anchor: 'middle', color: UPC });
           text(g1, x + 45, y0 + 26, b + '°', { size: 19, anchor: 'middle' });
         });
-        text(g1, x0 + 5 * 165 - 30, 400, 'Wp por m²\nde cubierta', { size: 16, color: C.muted });
+        text(g1, 815, 400, 'Wp por m²\nde cubierta', { size: 16, color: C.muted });
         const g2 = F.at(2);
-        R.forEach(([b, r, w, p], i) => text(g2, x0 + i * 165 + 45, y0 + 54, `${p < 0.05 ? '' : '−'}${f(p, 1)} %`, { size: 18, anchor: 'middle', color: DCc }));
-        text(g2, x0 + 5 * 165 - 30, y0 + 54, 'por módulo', { size: 15, color: DCc });
+        R.forEach(([b, r, w, p], i) => text(g2, x0 + i * 130 + 45, y0 + 54, `${p < 0.05 ? '' : '−'}${f(p, 1)} %`, { size: 18, anchor: 'middle', color: DCc }));
+        text(g2, 815, y0 + 54, 'por módulo', { size: 15, color: DCc });
       },
       steps: [
         'Repetimos la cuenta con otras inclinaciones. Al tumbar el módulo baja h, y con ella la separación.',
@@ -232,3 +235,10 @@ export default {
     },
   ],
 };
+
+// Las diapositivas de separación entre filas se enseñan en la sección de sombras, y la cubierta del caso,
+// al final del reparto en strings (cuando ya se sabe que son 2 × 9).
+const pick = t => S.slides.splice(S.slides.findIndex(x => x.title === t), 1)[0];
+export const shadeSlides = [pick('La misma fila, en tres latitudes'), pick('Sombra entre filas: la distancia mínima')];
+export const roofSlides = [pick('Nuestra cubierta: dos filas de nueve'), pick('Más tumbado, más potencia por metro de cubierta')];
+export default S;

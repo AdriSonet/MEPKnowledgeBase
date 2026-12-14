@@ -102,9 +102,9 @@ const T = {
             ca: 'Escola Superior d’Enginyeries Industrials, Aeroespacial i Audiovisual de Terrassa · Universitat Politècnica de Catalunya',
             en: 'Terrassa School of Industrial, Aerospace and Audiovisual Engineering · Universitat Politècnica de Catalunya' },
   lead: {
-    es: 'Material interactivo para entender las instalaciones de un edificio: de dónde salen las cargas, cómo trabajan los equipos y cómo se dimensiona. Todo calculado sobre el mismo caso, la terminal de un aeropuerto en Zaragoza.',
-    ca: 'Material interactiu per entendre les instal·lacions d’un edifici: d’on surten les càrregues, com treballen els equips i com es dimensiona. Tot calculat sobre el mateix cas, la terminal d’un aeroport a Saragossa.',
-    en: 'Interactive material to understand the services of a building: where the loads come from, how the equipment works and how it is sized. Everything is worked on the same case, an airport terminal in Zaragoza.' },
+    es: 'Material interactivo para entender las instalaciones de un edificio: de dónde salen las cargas, cómo trabajan los equipos y cómo se dimensiona. Casi todo calculado sobre el mismo caso, la terminal de un aeropuerto en Zaragoza.',
+    ca: 'Material interactiu per entendre les instal·lacions d’un edifici: d’on surten les càrregues, com treballen els equips i com es dimensiona. Gairebé tot calculat sobre el mateix cas, la terminal d’un aeroport a Saragossa.',
+    en: 'Interactive material to understand the services of a building: where the loads come from, how the equipment works and how it is sized. Almost everything is worked on the same case, an airport terminal in Zaragoza.' },
   foot: { es: 'Los modelos son simplificados: explican, no sustituyen al proyecto.', ca: 'Els models són simplificats: expliquen, no substitueixen el projecte.', en: 'The models are simplified: they explain, they do not replace the design.' },
   open: { es: 'Abrir', ca: 'Obre', en: 'Open' },
 };
@@ -146,6 +146,18 @@ const pic = {
     <path d="M222 70 h28 M236 70 v10" /><path d="M236 86 q-6 9 0 13 q6 -4 0 -13" fill="#2f6fc022" stroke="#2f6fc0"/>
     <path d="M236 44 H286 V118 H114" stroke="#c2452d" stroke-dasharray="6 5"/>
     <circle cx="176" cy="118" r="10" fill="#f4f7fb"/><path d="M171 112 l10 6 l-10 6 Z"/></svg>`,
+  sun: `<svg viewBox="0 0 320 140" fill="none" stroke="#1b1b1b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="52" cy="34" r="13" fill="#e0a21a33" stroke="#e0a21a" stroke-width="2"/>
+    <path d="M52 12 v-6 M52 62 v-6 M30 34 h-6 M80 34 h-6 M36 18 l-4 -4 M68 18 l4 -4 M36 50 l-4 4" stroke="#e0a21a" stroke-width="2"/>
+    <path d="M74 46 L112 74 M84 34 L150 82" stroke="#e0a21a" stroke-width="2" stroke-dasharray="2 5"/>
+    <path d="M24 112 H214" stroke="#6e6b66"/>
+    <path d="M92 108 L132 84 M148 108 L188 84" stroke="#016AB4" stroke-width="5"/>
+    <path d="M132 84 V112 M188 84 V112" stroke="#6e6b66"/>
+    <path d="M132 112 L162 112 L132 84 Z" fill="#1b1b1b14" stroke="none"/>
+    <path d="M188 98 H232" stroke="#c8442f" stroke-width="2.5"/>
+    <rect x="232" y="76" width="44" height="44" rx="3"/><path d="M232 120 L276 76"/>
+    <path d="M238 108 h10 M238 113 h10" stroke="#c8442f" stroke-width="2"/><path d="M256 88 q4 -7 7 0 q4 7 7 0" stroke="#016AB4" stroke-width="2"/>
+    <path d="M276 98 H306 m-7 -6 l7 6 l-7 6" stroke="#016AB4" stroke-width="2.5"/></svg>`,
   fire: `<svg viewBox="0 0 320 140" fill="none" stroke="#1b1b1b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
     <path d="M20 22 H150" stroke="#c8442f" stroke-width="2.5"/><path d="M60 22 V34 M120 22 V34" stroke="#c8442f" stroke-width="2"/>
     <path d="M52 36 h16 M112 36 h16"/><path d="M60 38 l-16 30 M60 38 l0 34 M60 38 l16 30 M120 38 l-16 30 M120 38 l0 34 M120 38 l16 30" stroke="#c8442f" stroke-dasharray="2 5"/>
@@ -183,7 +195,7 @@ const GROUPS = [
     ] },
   { c: 'var(--power)',
     name: { es: 'Electricidad', ca: 'Electricitat', en: 'Electricity' },
-    sub: { es: 'Baja tensión según el REBT', ca: 'Baixa tensió segons el REBT', en: 'Low voltage under the Spanish REBT' },
+    sub: { es: 'Baja tensión según el REBT y generación fotovoltaica', ca: 'Baixa tensió segons el REBT i generació fotovoltaica', en: 'Low voltage under the Spanish REBT, and photovoltaic generation' },
     items: [
       { href: 'rebt/', pic: 'power',
         kind: { es: 'Clase · 45 diapositivas', ca: 'Classe · 45 diapositives', en: 'Class · 45 slides' },
@@ -191,6 +203,12 @@ const GROUPS = [
         text: { es: 'De la acometida al último enchufe: previsión de cargas, secciones, caída de tensión y protecciones en vivienda, local y aparcamiento.',
                 ca: 'De l’escomesa a l’últim endoll: previsió de càrregues, seccions, caiguda de tensió i proteccions en habitatge, local i aparcament.',
                 en: 'From the service connection to the last socket: load forecast, cable sizes, voltage drop and protection in a dwelling, a shop and a car park.' } },
+      { href: 'pv/', pic: 'sun',
+        kind: { es: 'Práctica · 35 diapositivas', ca: 'Pràctica · 35 diapositives · en castellà', en: 'Practical · 35 slides · in Spanish' },
+        title: { es: 'Fotovoltaica conectada a red', ca: 'Fotovoltaica connectada a xarxa', en: 'Grid-connected photovoltaics' },
+        text: { es: 'De la potencia que exige el HE 5 al esquema unifilar: inclinación y sombras según la latitud, diodos de bypass, reparto en strings, cables y protecciones, sobre un bloque de viviendas en Barcelona.',
+                ca: 'De la potència que exigeix l’HE 5 a l’esquema unifilar: inclinació i ombres segons la latitud, díodes de bypass, repartiment en strings, cables i proteccions, sobre un bloc d’habitatges a Barcelona.',
+                en: 'From the power required by the Spanish code (HE 5) to the single-line diagram: tilt and shading by latitude, bypass diodes, string layout, cables and protection, on a housing block in Barcelona.' } },
     ] },
   { c: 'var(--water)',
     name: { es: 'Agua', ca: 'Aigua', en: 'Water' },

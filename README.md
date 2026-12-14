@@ -1,6 +1,6 @@
 # MEP Knowledge Base
 
-Interactive teaching material for **Airport Building Systems** (ESEIAAT, Universitat Politècnica de Catalunya), in Spanish, Catalan and English, with the UPC visual identity. Everything is worked on the same case: an airport terminal in Zaragoza.
+Interactive teaching material for **Airport Building Systems** (ESEIAAT, Universitat Politècnica de Catalunya), in Spanish, Catalan and English, with the UPC visual identity. Almost everything is worked on the same case: an airport terminal in Zaragoza.
 
 | Module | Folder | What it is |
 | --- | --- | --- |
@@ -8,6 +8,7 @@ Interactive teaching material for **Airport Building Systems** (ESEIAAT, Univers
 | Systems | `systems/` | Scrolling page: coils, air handling unit, heat recovery, with a live psychrometric chart |
 | Psychrometrics and HVAC systems | `hvac/` | Reveal.js class, 2 hours, 76 slides |
 | Indoor low-voltage distribution (REBT) | `rebt/` | Reveal.js class, 45 slides |
+| Grid-connected photovoltaics | `pv/` | Reveal.js practical, 35 slides, Spanish only for now (CTE DB-HE 5, REBT ITC-BT-40, IDAE); its case is a housing block in Barcelona |
 | Cold water and domestic hot water | `dhw/` | Reveal.js class, 1 hour, 37 slides |
 | Fire protection and drainage | `fire/` | Reveal.js class, 44 slides (CTE DB SI, RIPCI, UNE-EN 12845, CTE DB HS 5) |
 
